@@ -34,8 +34,10 @@ async def security_headers(request: Request, call_next):
     response = await call_next(request)
     response.headers.setdefault("X-Content-Type-Options", "nosniff")
     response.headers.setdefault("X-Frame-Options", "DENY")
-    # origin-only Referer: OpenStreetMap's tile servers require one; nothing sensitive is ever in an origin
-    response.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
+    # Pages send an origin-only Referer because OpenStreetMap's tile servers require one (nothing sensitive is in an
+    # origin). JSON API responses keep the strictest policy.
+    response.headers.setdefault("Referrer-Policy", "no-referrer" if request.url.path.startswith("/api") or request.url.path == "/health"
+                                else "strict-origin-when-cross-origin")
     response.headers.setdefault("Cache-Control", "no-store" if request.url.path.startswith("/api") else "no-cache")
     if "text/html" in response.headers.get("content-type", ""):
         # No inline scripts anywhere: even if some HTML were injected, the browser would refuse to run it
