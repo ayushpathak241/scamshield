@@ -7,6 +7,8 @@ const EXPLAIN = {
   error: "The connection failed for another reason.",
 };
 
+const conversation = (log) => el("div", { class: "convo", role: "log", "aria-label": "Protocol conversation" }, log.map((line) => el("div", { class: line.dir.toLowerCase() }, `${line.dir}: ${line.text}`)));
+
 // ---------------------------------------------------------------- 1. port check
 $("#port-form").addEventListener("submit", async (event) => {
   event.preventDefault();
@@ -25,7 +27,7 @@ $("#port-form").addEventListener("submit", async (event) => {
 // ---------------------------------------------------------------- 2. POP3 session
 (async () => {
   const user = await currentUser();
-  if (user) show($("#pop-form"), true); else show($("#pop-login"), true);
+  if (user) { show($("#pop-form"), true); show($("#smtp-form"), true); } else { show($("#pop-login"), true); show($("#smtp-login"), true); }
 })();
 
 $("#pop-form").addEventListener("submit", async (event) => {
@@ -42,7 +44,28 @@ $("#pop-form").addEventListener("submit", async (event) => {
         r.tls ? [el("dt", {}, "TLS"), el("dd", {}, `${r.tls.version} · ${r.tls.cipher}`), el("dt", {}, "Certificate"), el("dd", {}, `${r.tls.subject_cn || "?"} issued by ${r.tls.issuer || "?"}`)] : null,
         r.stat ? [el("dt", {}, "Mailbox"), el("dd", {}, `${r.stat[0]} messages, ${r.stat[1]} bytes`)] : null, r.error ? [el("dt", {}, "Error"), el("dd", {}, r.error)] : null),
       el("h3", {}, "Conversation (C = our client, S = server)"),
-      el("div", { class: "convo", role: "log" }, r.log.map((line) => el("div", { class: line.dir.toLowerCase() }, `${line.dir}: ${line.text}`))));
+      conversation(r.log));
+  } catch (e) { clear(out).append(el("div", { class: "alert error" }, e instanceof ApiError ? e.message : "Unexpected error.")); }
+  button.disabled = false;
+});
+
+// ---------------------------------------------------------------- 3. SMTP session
+$("#smtp-form").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const host = $("#smtp-host").value.trim(), email = $("#smtp-mail").value.trim(), password = $("#smtp-pass").value, err = $("#smtp-err"), out = $("#smtp-out"), button = $("#smtp-btn");
+  err.textContent = "";
+  if (!host || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) || !password) { err.textContent = "Enter the server, your e-mail address and the app password."; return; }
+  const send = $("#smtp-send").checked;
+  button.disabled = true; clear(out).append(el("span", { class: "spinner" }), " talking to the server…");
+  try {
+    const r = await api("/api/lab/smtp", { method: "POST", body: { host, email, password, send } });
+    $("#smtp-pass").value = "";
+    clear(out).append(
+      el("dl", { class: "kv" }, el("dt", {}, "Server"), el("dd", {}, `${r.host} (${r.ip}):${r.port}`), el("dt", {}, "Result"), el("dd", {}, badge(r.ok ? (r.sent ? "message sent" : "dry run ok") : "failed", r.ok ? "pass" : "fail")),
+        r.tls ? [el("dt", {}, "TLS (after STARTTLS)"), el("dd", {}, `${r.tls.version} · ${r.tls.cipher}`), el("dt", {}, "Certificate"), el("dd", {}, `${r.tls.subject_cn || "?"} issued by ${r.tls.issuer || "?"}`)] : null,
+        r.capabilities ? [el("dt", {}, "Server offers"), el("dd", {}, Object.keys(r.capabilities).join(", "))] : null, r.error ? [el("dt", {}, "Error"), el("dd", {}, r.error)] : null),
+      el("h3", {}, "Conversation (C = our client, S = server)"), conversation(r.log),
+      r.sent ? el("p", { class: "muted" }, "A test message was delivered to your own mailbox.") : null);
   } catch (e) { clear(out).append(el("div", { class: "alert error" }, e instanceof ApiError ? e.message : "Unexpected error.")); }
   button.disabled = false;
 });

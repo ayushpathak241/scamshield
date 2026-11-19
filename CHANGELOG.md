@@ -71,3 +71,11 @@
 - Security: strict CSP (no inline scripts), SRI-pinned Leaflet 1.9.4, `Referrer-Policy: strict-origin-when-cross-origin` on pages (OSM tiles need an origin; `no-referrer` on the API), JS builds DOM only via textContent (a test fails if `innerHTML` and friends appear), open-redirect-proof `?next=`, CSRF header on every fetch.
 - Verified in a real browser (desktop + phone widths): scan -> report -> all 10 tabs with no JS errors, map with real OSM tiles, Hindi switch, DNS truncation/TCP fallback, port check, admin login.
 - Not browser-tested by me: the Inbox/POP3-lab forms with a real mailbox (would need the real app password); covered by fake-POP3 tests instead.
+
+## Phase 10 — Raw SMTP client, Protocol Lab, DNS Inspector extras, Wireshark guide
+- `protocols/smtp_raw.py`: SMTP on socket+ssl: EHLO, STARTTLS (in-place TLS upgrade, certificate verified), AUTH LOGIN, MAIL FROM, RCPT TO, DATA with dot-stuffing, RSET, QUIT; masked conversation log; refuses credentials before TLS; refuses control characters in any argument (SMTP command injection); 1 MB cap; IP pinning for the SSRF guard.
+- `protocols/lab_servers.py` + `scripts/protocol_demo.py`: plain-text POP3/SMTP servers on loopback so both raw clients (and Wireshark) work offline with readable commands (`--pause` to start a capture first).
+- Protocol Lab page: live SMTP session card (dry run by default; sending is limited to ONE fixed test message to the user's own address on port 587, so it cannot be abused as a mail relay) plus POP3/SMTP cheat-sheets.
+- DNS Inspector: live cross-check of every answer against dnspython (match badge) and a `dig`-style rendering.
+- `docs/WIRESHARK.md`: filters and "what to point at" for TCP handshake/teardown, DNS over UDP and the TC->TCP fallback, clear-text POP3/SMTP (base64 AUTH, dot-stuffing), TLS (SNI, STARTTLS downgrade point), decrypting your own TLS with `SSLKEYLOGFILE` (verified), ICMP/traceroute (and why this carrier network shows no Time Exceeded), ALPN, NAT64 addresses.
+- Verified for real: raw SMTP sent a message to the ScamShield Gmail over TLS 1.3 (note: AUTH is advertised only after STARTTLS), raw POP3 fetched it back, dot-stuffing survived; DNS cross-check matched dnspython on 4/4 live queries including the 17-record TCP-fallback TXT.

@@ -39,6 +39,22 @@ function packetCard(title, packet, hex, name) {
       ["QD / AN / NS / AR", `${h.qdcount} / ${h.ancount} / ${h.nscount} / ${h.arcount}`, "Number of records in each section"]]));
 }
 
+/** The answer in the classic `dig` layout, which is what most textbooks show. */
+function digStyle(r, name, qtype) {
+  const h = r.response.header, flags = ["qr", h.aa && "aa", h.tc && "tc", h.rd && "rd", h.ra && "ra"].filter(Boolean).join(" ");
+  const rr = (x) => `${x.name}.\t${x.ttl}\t${x.class}\t${x.type}\t${x.text}`;
+  return [`;; ->>HEADER<<- opcode: QUERY, status: ${h.rcode_name}, id: ${h.id}`, `;; flags: ${flags}; QUERY: ${h.qdcount}, ANSWER: ${h.ancount}, AUTHORITY: ${h.nscount}, ADDITIONAL: ${h.arcount}`,
+    "", ";; QUESTION SECTION:", `;${name}.\tIN\t${qtype}`, "", ";; ANSWER SECTION:", ...r.response.answers.map(rr),
+    ...(r.response.authority.length ? ["", ";; AUTHORITY SECTION:", ...r.response.authority.map(rr)] : []), "", `;; SERVER: ${r.server}#53 (${r.transport.toUpperCase()}), query time: ${r.rtt_ms} msec`].join("\n");
+}
+
+const crosscheckNote = (c) => {
+  if (!c) return null;
+  if (!c.available) return el("div", { class: "alert warn" }, `Cross-check with dnspython unavailable (${c.reason}).`);
+  return c.match ? el("div", { class: "alert ok" }, `✓ Cross-check: the well-known dnspython library returned exactly the same ${c.dnspython} record(s) from this server.`)
+    : el("div", { class: "alert warn" }, `Cross-check differs. Only ours: ${c.only_ours.join(" | ") || "–"}. Only dnspython: ${c.only_dnspython.join(" | ") || "–"} (some servers rotate record sets between queries).`);
+};
+
 $("#dns-form").addEventListener("submit", async (event) => {
   event.preventDefault();
   const name = $("#qname").value.trim().replace(/\.$/, ""), nameErr = $("#qname-err"), status = $("#dns-status"), out = $("#dns-result");
@@ -51,6 +67,7 @@ $("#dns-form").addEventListener("submit", async (event) => {
     setStatus(status, "");
     const resp = r.response;
     clear(out).append(
+      crosscheckNote(r.crosscheck),
       r.tc_retry ? el("div", { class: "alert warn" }, "The UDP reply had the TC (truncated) flag set, so the query was repeated over TCP: the answer below came from TCP port 53 (2-byte length prefix).") : null,
       el("div", { class: "card" }, el("dl", { class: "kv" }, el("dt", {}, "Server"), el("dd", {}, `${r.server}:53`), el("dt", {}, "Transport"), el("dd", {}, badge(r.transport.toUpperCase(), r.transport === "tcp" ? "medium" : "info")),
         el("dt", {}, "Round trip"), el("dd", {}, `${r.rtt_ms} ms`), el("dt", {}, "Result"), el("dd", {}, `${resp.header.rcode_name}, ${resp.header.ancount} answer(s)`))),
@@ -60,6 +77,7 @@ $("#dns-form").addEventListener("submit", async (event) => {
       el("section", { class: "card stack" }, el("h2", {}, "Answer section"), resp.answers.length ? table(RR_HEADS, rrRows(resp.answers)) : el("p", { class: "muted" }, "No answers (NXDOMAIN or no data of this type)."),
         resp.authority.length ? el("div", {}, el("h3", {}, "Authority section"), table(RR_HEADS, rrRows(resp.authority))) : null,
         resp.additional.length ? el("div", {}, el("h3", {}, "Additional section"), table(RR_HEADS, rrRows(resp.additional))) : null,
+        el("h3", {}, "Same answer in dig layout"), el("pre", {}, digStyle(r, name, $("#qtype").value)),
         el("p", { class: "muted" }, "Names in the answer are often compressed: a 2-byte pointer (top bits 11) refers back to an earlier name in the packet.")));
     show(out, true);
   } catch (e) { show(out, false); setStatus(status, e instanceof ApiError ? e.message : "Unexpected error.", "error"); }

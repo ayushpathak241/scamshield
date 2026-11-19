@@ -37,9 +37,21 @@
   </div>
 
   <section class="card stack" aria-labelledby="smtp-title">
-    <h2 id="smtp-title">3. SMTP conversation</h2>
-    <p class="muted">Coming with the raw SMTP client in the next phase: <code>EHLO → STARTTLS → AUTH LOGIN → MAIL FROM → RCPT TO → DATA → QUIT</code>. The forward-to-check replies already use SMTP + STARTTLS on port 587 through the standard library.</p>
-    <button class="btn" type="button" disabled>Run SMTP session</button>
+    <h2 id="smtp-title">3. Live SMTP session</h2>
+    <p class="muted">Our own SMTP client (sockets + TLS): <code>EHLO → STARTTLS → EHLO → AUTH LOGIN → MAIL FROM → RCPT TO → DATA → QUIT</code> on port 587.
+      For safety the recipient is always <strong>your own address</strong> and the message text is fixed, so this can never be used to send spam.</p>
+    <div id="smtp-login" class="alert warn" hidden><span data-i18n="login_needed">Please log in to use this page.</span> <a class="btn btn-small btn-primary" href="/login?next=/lab" data-i18n="login">Log in</a></div>
+    <form id="smtp-form" novalidate hidden>
+      <div class="grid three">
+        <div class="field"><label for="smtp-host">SMTP server</label><input id="smtp-host" type="text" value="smtp.gmail.com" autocomplete="off"></div>
+        <div class="field"><label for="smtp-mail">Your e-mail address</label><input id="smtp-mail" type="email" autocomplete="off"></div>
+        <div class="field"><label for="smtp-pass">App password</label><input id="smtp-pass" type="password" autocomplete="new-password"></div>
+      </div>
+      <label class="row" style="font-weight:400"><input type="checkbox" id="smtp-send"> Really send the test message to myself (adds <code>DATA</code>). Unticked = dry run that stops after <code>RCPT TO</code> with <code>RSET</code>.</label>
+      <div class="error-text" id="smtp-err" role="alert"></div>
+      <button class="btn btn-primary" type="submit" id="smtp-btn">Run SMTP session</button>
+    </form>
+    <div id="smtp-out" aria-live="polite"></div>
   </section>
 
   <section class="card" aria-labelledby="sheet-title">
@@ -51,6 +63,15 @@
       <tr><td><code>UIDL</code></td><td>A unique id per message (so a client never downloads one twice)</td></tr>
       <tr><td><code>TOP n 0</code> / <code>RETR n</code></td><td>Headers only / the whole message (ends with a line containing only “.”)</td></tr>
       <tr><td><code>QUIT</code></td><td>End the session</td></tr></tbody></table></div>
+    <h3>SMTP cheat-sheet</h3>
+    <div class="table-wrap"><table><thead><tr><th scope="col">Command</th><th scope="col">Meaning</th></tr></thead><tbody>
+      <tr><td><code>EHLO name</code></td><td>Greet the server; the reply lists its extensions (STARTTLS, AUTH, SIZE ...)</td></tr>
+      <tr><td><code>STARTTLS</code></td><td>Upgrade the same TCP connection to TLS (then EHLO again)</td></tr>
+      <tr><td><code>AUTH LOGIN</code></td><td>Log in: user name and password follow as base64 (an encoding, <em>not</em> encryption)</td></tr>
+      <tr><td><code>MAIL FROM / RCPT TO</code></td><td>The envelope: who sends, who receives (separate from the From/To headers)</td></tr>
+      <tr><td><code>DATA</code></td><td>Send the message; it ends with a line containing only “.” (so real lines starting with “.” get a second dot)</td></tr>
+      <tr><td><code>QUIT</code></td><td>End the session</td></tr></tbody></table></div>
+    <p class="hint">Reply codes: 2xx success, 3xx send more (e.g. 334, 354), 4xx try later, 5xx permanent failure.</p>
   </section>
 </section>
 {% endblock %}
