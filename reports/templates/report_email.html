@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ScamShield report</title></head>
+<body style="margin:0;padding:0;background:#f3f4f6;font-family:Arial,Helvetica,sans-serif;color:#111827;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f3f4f6;"><tr><td align="center" style="padding:16px;">
+<table role="presentation" width="640" cellpadding="0" cellspacing="0" style="max-width:640px;width:100%;background:#ffffff;border-radius:8px;overflow:hidden;">
+  <tr><td style="background:#111827;color:#ffffff;padding:14px 20px;font-size:18px;font-weight:bold;">ScamShield</td></tr>
+  <tr><td style="background:{{ colour }};color:#ffffff;padding:20px;">
+    <div style="font-size:13px;opacity:.9;">{{ reply.greeting.en }}</div>
+    <div style="font-size:30px;font-weight:bold;margin:6px 0;">{{ verdict_label.en }} &middot; {{ score }}/100</div>
+    {% for lang in langs %}<div style="font-size:15px;margin-top:4px;">{{ summary[lang].headline }}</div>{% endfor %}
+  </td></tr>
+  <tr><td style="padding:16px 20px;font-size:13px;color:#4b5563;border-bottom:1px solid #e5e7eb;">
+    Subject checked: <strong>{{ subject or '(no subject)' }}</strong><br>Confidence of this check: {{ confidence }}%
+  </td></tr>
+
+  {% if forward_tip %}
+  <tr><td style="padding:16px 20px;background:#fffbeb;border-bottom:1px solid #fde68a;font-size:14px;">
+    <strong>Header checks were limited / हेडर जाँच सीमित / हेडर तपासणी मर्यादित</strong>
+    {% for lang in langs %}<p style="margin:8px 0;">{{ forward_howto[lang] }}</p>{% endfor %}
+  </td></tr>
+  {% endif %}
+
+  {% for lang in langs %}
+  <tr><td style="padding:16px 20px;border-bottom:1px solid #e5e7eb;">
+    <div style="font-size:16px;font-weight:bold;margin-bottom:8px;">{{ reply.why[lang] }}</div>
+    {% if reasons %}<ol style="margin:0;padding-left:20px;font-size:14px;line-height:1.5;">
+      {% for r in reasons %}<li style="margin-bottom:6px;">{{ r.text[lang] }} <span style="color:#6b7280;">(+{{ r.points }})</span></li>{% endfor %}
+    </ol>{% else %}<div style="font-size:14px;">&ndash;</div>{% endif %}
+    {% if good_signs %}<div style="font-size:14px;font-weight:bold;margin:12px 0 4px;">{{ reply.good_signs[lang] }}</div>
+    <ul style="margin:0;padding-left:20px;font-size:14px;">{% for g in good_signs %}<li>{{ g.text[lang] }}</li>{% endfor %}</ul>{% endif %}
+    <div style="font-size:14px;font-weight:bold;margin:12px 0 4px;">{{ reply.what_to_do[lang] }}</div>
+    <ul style="margin:0;padding-left:20px;font-size:14px;">{% for a in summary[lang].advice %}<li>{{ a }}</li>{% endfor %}</ul>
+    {% if limitations %}<div style="font-size:13px;font-weight:bold;margin:12px 0 4px;color:#92400e;">{{ reply.limits[lang] }}</div>
+    <ul style="margin:0;padding-left:20px;font-size:13px;color:#92400e;">{% for l in limitations %}<li>{{ l.text[lang] }}</li>{% endfor %}</ul>{% endif %}
+  </td></tr>
+  {% endfor %}
+
+  {% if complaint %}
+  <tr><td style="padding:16px 20px;border-bottom:1px solid #e5e7eb;">
+    <div style="font-size:16px;font-weight:bold;margin-bottom:6px;">{{ reply.complaint.en }} / {{ reply.complaint.hi }} / {{ reply.complaint.mr }}</div>
+    <ol style="margin:0 0 10px;padding-left:20px;font-size:13px;">{% for step in complaint_steps %}<li>{{ step }}</li>{% endfor %}</ol>
+    <pre style="white-space:pre-wrap;word-break:break-word;background:#f9fafb;border:1px solid #e5e7eb;border-radius:6px;padding:10px;font-size:12px;line-height:1.4;">{{ complaint }}</pre>
+  </td></tr>
+  {% endif %}
+  <tr><td style="padding:14px 20px;font-size:12px;color:#6b7280;">{% for lang in langs %}<p style="margin:4px 0;">{{ reply.footer[lang] }}</p>{% endfor %}
+    <p style="margin:8px 0 0;">The full report is attached as a PDF. ScamShield &middot; Vishwakarma Institute of Technology, Pune.</p></td></tr>
+</table></td></tr></table>
+</body></html>

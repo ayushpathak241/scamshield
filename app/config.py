@@ -22,6 +22,15 @@ class Settings(BaseSettings):
     smtp_host: str = "smtp.gmail.com"
     smtp_port: int = 587
 
+    # forward-to-check mail loop
+    mail_loop_enabled: bool = True
+    mail_poll_seconds: int = 45  # Gmail may throttle POP clients that poll too often
+    forward_allowed_domains: str = ""  # comma-separated; empty = anyone who passes e-mail authentication
+    forward_allow_self_reply: bool = False  # TESTING ONLY: lets the Gmail account reply to itself
+    forward_max_age_hours: int = 48  # ignore older mail (e.g. what `recent:` re-lists)
+    reply_per_sender_per_hour: int = 10
+    reply_per_day: int = 200  # Gmail SMTP allows about 500 messages/day
+
     safe_browsing_api_key: str = ""
     abusech_auth_key: str = ""
     maxmind_account_id: str = ""

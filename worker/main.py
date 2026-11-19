@@ -6,16 +6,25 @@ are also claimed before housekeeping jobs. Stop with Ctrl+C / SIGTERM; running j
 """
 import logging
 import os
+import poplib
 import signal
 import socket
+import ssl
 import threading
 
+from app.config import settings
 from db.session import SessionLocal
-from worker import queue
+from worker import mail_loop, queue
 from worker.handlers import HANDLERS, PERIODIC
 
 log = logging.getLogger("scamshield.worker")
 POLL_SECONDS = 2.0
+PII_KEYS = ("reply_to", "in_reply_to", "orig_subject")  # the forwarder's address/subject: wiped once a job is finished
+
+
+def scrub_personal_data(db, job) -> None:
+    job.payload = {k: v for k, v in (job.payload or {}).items() if k not in PII_KEYS}
+    db.commit()
 
 
 def run_job(db, job) -> str:
@@ -32,10 +41,13 @@ def run_job(db, job) -> str:
         db.rollback()
         log.warning("job %s (%s) attempt %s failed: %s", job.id, job.kind, job.attempts, type(exc).__name__)
         will_retry = queue.fail(db, job, f"{type(exc).__name__}: {exc}")
-        if not will_retry and on_final_failure:
-            on_final_failure(db, job.payload or {}, str(exc))
+        if not will_retry:
+            if on_final_failure:
+                on_final_failure(db, job.payload or {}, str(exc))
+            scrub_personal_data(db, job)
         return "retry" if will_retry else "failed"
     queue.complete(db, job)
+    scrub_personal_data(db, job)
     return "done"
 
 
@@ -60,6 +72,22 @@ def worker_loop(worker_id: str, stop: threading.Event) -> None:
             stop.wait(POLL_SECONDS)
 
 
+def mail_poller(stop: threading.Event) -> None:
+    """Dedicated thread: every MAIL_POLL_SECONDS look for newly forwarded mail. Backs off after errors."""
+    failures = 0
+    while not stop.is_set():
+        try:
+            with SessionLocal() as db:
+                stats = mail_loop.poll_once(db)
+            if stats.get("fetched") or "baseline" in stats:
+                log.info("mail poll: %s", stats)
+            failures = 0
+        except (poplib.error_proto, OSError, ssl.SSLError, EOFError) as exc:  # network or Gmail trouble: try again later
+            failures += 1
+            log.warning("mail poll failed (%s), attempt %s", type(exc).__name__, failures)
+        stop.wait(min(300, settings.mail_poll_seconds * 2 ** min(failures, 3)) if failures else settings.mail_poll_seconds)
+
+
 def main() -> None:
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(name)s %(levelname)s %(message)s")
     # httpx logs every request URL at INFO, and some URLs (e.g. the URLhaus export) contain an API key
@@ -77,9 +105,12 @@ def main() -> None:
     signal.signal(signal.SIGTERM, request_stop)
     threads = [threading.Thread(target=worker_loop, args=(f"{host}/t{i}", stop), name=f"worker-{i}", daemon=True)
                for i in range(threads_wanted)]
+    if settings.mail_loop_enabled and settings.gmail_address and settings.gmail_app_password:
+        threads.append(threading.Thread(target=mail_poller, args=(stop,), name="mail-poller", daemon=True))
+        log.info("forward-to-check mail loop enabled (poll every %s s)", settings.mail_poll_seconds)
     for t in threads:
         t.start()
-    log.info("worker %s started with %s threads", host, threads_wanted)
+    log.info("worker %s started with %s job threads", host, threads_wanted)
     while not stop.is_set() and any(t.is_alive() for t in threads):
         stop.wait(1)
     for t in threads:

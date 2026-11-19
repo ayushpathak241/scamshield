@@ -27,7 +27,7 @@ def enqueue(db: Session, kind: str, payload: dict | None = None, max_attempts: i
     return job
 
 
-INTERACTIVE_KINDS = ("scan_email",)  # a person is waiting for these: they go before housekeeping jobs
+INTERACTIVE_KINDS = ("scan_email", "send_report")  # a person is waiting for these: they go before housekeeping jobs
 
 
 def claim_next(db: Session, worker_id: str) -> Job | None:

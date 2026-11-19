@@ -56,3 +56,10 @@
 - Schema: scan public id/status/subject/sender, raw mail as BLOB, job retry columns, IOC uniqueness; Alembic batch mode.
 - Bugs found by tests / live run: bulk updates crashed on naive-vs-aware datetimes (now naive UTC everywhere); a long feed download blocked all scans (threads + priority); **httpx INFO logs printed the abuse.ch key in the URL** (HTTP client logging silenced); feed download used quadratic bytes concatenation (now chunk list + time limit).
 - Verified live: real server + separate worker, link scan -> Safe Browsing match -> Scam 90, `.eml` upload -> Scam 100, complaint in Marathi.
+
+## Phase 8 — Forward-to-check email loop
+- `worker/mail_loop.py`: POP3S poll (`recent:` + UIDL dedupe), Gmail-verdict authentication of the forwarder, loop/bot/list/no-reply/age rules, per-sender and daily reply caps, first-start baseline, SMTP+STARTTLS replies with `Auto-Submitted`. `worker/main.py`: dedicated poller thread with back-off; PII scrubbed from finished jobs.
+- `reports/email_report.py` + template: HTML report in English/Hindi/Marathi (escaped, defanged, no links) with a forward-as-attachment guide when headers were lost; `reports/pdf_report.py`: English PDF.
+- Handlers: forwarded-attachment extraction, normal forwards treated as headerless, apology reply when analysis fails, SMTP retries.
+- Verified against the REAL Gmail account (`scripts/phase8_selftest.py`): forward arrived in 18 s, analysis 1 s, reply sent in 6 s, report (text+HTML+PDF) received back, own reply ignored by loop prevention.
+- Found along the way: (1) `recent:` mode would have made the bot reply to real companies (Google, MaxMind, abuse.ch) -> first-start baseline + 48 h age rule; (2) Gmail adds no auth headers to self-sent mail; (3) Gmail SMTP blocks nested `.exe`.

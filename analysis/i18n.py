@@ -497,6 +497,49 @@ UI: dict[str, dict] = {
 }
 
 
+FORWARD_HOWTO: dict[str, str] = {
+    "en": ("How to forward as an attachment so ScamShield can check the sender and headers: "
+           "Gmail (computer): open the email, click the ⋮ (More) menu, choose 'Forward as attachment'. "
+           "Outlook: select the email, then Home > Forward > Forward as Attachment. "
+           "Apple Mail: select the email, then Message > Forward as Attachment. "
+           "(The Gmail phone app cannot do this; please use a computer.)"),
+    "hi": ("अटैचमेंट के रूप में फ़ॉरवर्ड कैसे करें, ताकि ScamShield भेजने वाले और हेडर की जाँच कर सके: "
+           "Gmail (कंप्यूटर): ईमेल खोलें, ⋮ (अधिक) मेनू पर क्लिक करें और 'अटैचमेंट के रूप में फ़ॉरवर्ड करें' चुनें। "
+           "Outlook: ईमेल चुनें, फिर Home > Forward > Forward as Attachment। "
+           "Apple Mail: ईमेल चुनें, फिर Message > Forward as Attachment। "
+           "(Gmail का फ़ोन ऐप यह नहीं कर सकता; कृपया कंप्यूटर का उपयोग करें।)"),
+    "mr": ("अटॅचमेंट म्हणून फॉरवर्ड कसे करावे, जेणेकरून ScamShield पाठवणाऱ्याची आणि हेडरची तपासणी करू शकेल: "
+           "Gmail (संगणक): ईमेल उघडा, ⋮ (अधिक) मेनूवर क्लिक करा आणि 'अटॅचमेंट म्हणून फॉरवर्ड करा' निवडा. "
+           "Outlook: ईमेल निवडा, मग Home > Forward > Forward as Attachment. "
+           "Apple Mail: ईमेल निवडा, मग Message > Forward as Attachment. "
+           "(Gmail चे फोन अ‍ॅप हे करू शकत नाही; कृपया संगणक वापरा.)"),
+}
+
+REPLY_TEXT: dict[str, dict[str, str]] = {
+    "greeting": {
+        "en": "Here is the ScamShield result for the email you sent us.",
+        "hi": "आपके भेजे गए ईमेल के लिए ScamShield का परिणाम यह है।",
+        "mr": "तुम्ही पाठवलेल्या ईमेलसाठी ScamShield चा निकाल येथे आहे.",
+    },
+    "why": {"en": "Why", "hi": "कारण", "mr": "कारणे"},
+    "good_signs": {"en": "Good signs", "hi": "अच्छे संकेत", "mr": "चांगली चिन्हे"},
+    "what_to_do": {"en": "What to do", "hi": "क्या करें", "mr": "काय करावे"},
+    "limits": {"en": "Limits of this check", "hi": "इस जाँच की सीमाएँ", "mr": "या तपासणीच्या मर्यादा"},
+    "complaint": {"en": "Complaint summary (copy and paste)", "hi": "शिकायत सारांश (कॉपी करके चिपकाएँ)",
+                  "mr": "तक्रार सारांश (कॉपी करून चिकटवा)"},
+    "footer": {
+        "en": "Automated analysis; it can be wrong. Links are shown defanged (hxxp) on purpose so they cannot be clicked by mistake.",
+        "hi": "यह स्वचालित विश्लेषण है और गलत भी हो सकता है। लिंक जानबूझकर निष्क्रिय रूप (hxxp) में दिखाए गए हैं ताकि गलती से क्लिक न हो।",
+        "mr": "हे स्वयंचलित विश्लेषण आहे आणि चुकीचे असू शकते. लिंक जाणूनबुजून निष्क्रिय स्वरूपात (hxxp) दाखवल्या आहेत जेणेकरून चुकून क्लिक होऊ नये.",
+    },
+    "failed": {
+        "en": "Sorry, we could not analyse your email. Please try again in a few minutes, forwarding it as an attachment.",
+        "hi": "क्षमा करें, हम आपके ईमेल का विश्लेषण नहीं कर सके। कृपया कुछ मिनट बाद इसे अटैचमेंट के रूप में फ़ॉरवर्ड करके फिर कोशिश करें।",
+        "mr": "क्षमस्व, आम्ही तुमच्या ईमेलचे विश्लेषण करू शकलो नाही. कृपया काही मिनिटांनी अटॅचमेंट म्हणून फॉरवर्ड करून पुन्हा प्रयत्न करा.",
+    },
+}
+
+
 class _Params(dict):
     def __missing__(self, key):
         return "?"

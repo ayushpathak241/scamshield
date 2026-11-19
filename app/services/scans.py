@@ -10,10 +10,15 @@ from db.models import IOC, Job, Scan, ScanResult, User, utcnow
 STORED_KEYS = ("meta", "headers", "mime", "auth", "domains", "links", "sender_rdap", "safe_browsing", "ml", "risk")
 
 
+def new_public_id() -> str:
+    return secrets.token_urlsafe(12)
+
+
 def create_scan(db: Session, raw: bytes, source: str, input_type: str, user: User | None = None,
-                headerless: bool = False, extra_payload: dict | None = None) -> Scan:
-    scan = Scan(public_id=secrets.token_urlsafe(12), user_id=user.id if user else None, source=source,
-                input_type=input_type, raw_email=raw, status="queued")
+                headerless: bool = False, extra_payload: dict | None = None, source_uid: str | None = None,
+                submitter_hash: str | None = None) -> Scan:
+    scan = Scan(public_id=new_public_id(), user_id=user.id if user else None, source=source, input_type=input_type,
+                raw_email=raw, status="queued", source_uid=source_uid, submitter_hash=submitter_hash)
     db.add(scan)
     db.flush()
     db.add(Job(kind="scan_email", payload={"scan_id": scan.id, "headerless": headerless, **(extra_payload or {})},

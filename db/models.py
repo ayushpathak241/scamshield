@@ -40,6 +40,9 @@ class Scan(Base):
     error: Mapped[str | None] = mapped_column(Text, nullable=True)
     subject: Mapped[str | None] = mapped_column(String(255), nullable=True)
     sender: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    source_uid: Mapped[str | None] = mapped_column(String(128), nullable=True, index=True)  # POP3 UIDL: never process a mail twice
+    submitter_hash: Mapped[str | None] = mapped_column(String(64), nullable=True, index=True)  # hashed forwarder address, for rate limits
+    replied_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
     verdict: Mapped[str | None] = mapped_column(String(12), nullable=True)  # Safe|Suspicious|Scam
     score: Mapped[int | None] = mapped_column(Integer, nullable=True)  # 0-100
     raw_email: Mapped[bytes | None] = mapped_column(
