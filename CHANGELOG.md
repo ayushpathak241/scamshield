@@ -25,3 +25,9 @@
 - `docs/SECURITY.md`; local HTTP/TLS test servers prove the safety rules offline.
 - Found by live testing: hosts may reset rapid repeat TLS connections (added one retry); icmplib traceroute needs root on macOS.
 - Traceroute verified on the dev Mac's network: all probes unanswered in both UDP and ICMP mode (network filters TTL-exceeded), so reports now say so explicitly (`note`, `responding_hops`). Redirect trace, TLS check and ping now share one validated IP.
+
+## Phase 4 — Lookalike domains, RDAP domain age, threat feeds
+- `analysis/lookalike.py`: own Levenshtein + BK-tree over a curated list of 94 official Indian/global brand domains (`analysis/brands.json`); detects typosquats (incl. adjacent swaps), homoglyphs (Cyrillic/Greek/ASCII look-alikes, `rn`->`m`), punycode, mixed scripts, brand-as-subdomain, brand-in-domain, same-name-other-TLD, scam keywords, risky TLDs.
+- `analysis/rdap.py`: domain age through IANA-bootstrapped RDAP (<7 d high, <30 d medium, <90 d low); never raises.
+- `analysis/threat_feeds.py`: OpenPhish + URLhaus cached in `feed_cache` (new `host` column + migration), shared-hosting-safe matching, refresh-if-stale for the worker; Google Safe Browsing with header-borne key and cacheDuration caching.
+- Terms verified live: URLhaus now needs a free Auth-Key (old download links return 410); OpenPhish feed moved to a public GitHub file. Both feeds and Safe Browsing are non-commercial only.

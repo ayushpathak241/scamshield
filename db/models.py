@@ -75,7 +75,8 @@ class FeedCache(Base):
     __tablename__ = "feed_cache"
     id: Mapped[int] = mapped_column(primary_key=True)
     feed: Mapped[str] = mapped_column(String(30), index=True)  # urlhaus|openphish
-    entry: Mapped[str] = mapped_column(String(512), index=True)
+    entry: Mapped[str] = mapped_column(String(512), index=True)  # normalised URL, no scheme
+    host: Mapped[str] = mapped_column(String(255), index=True, default="", server_default="")
     fetched_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
 
 
