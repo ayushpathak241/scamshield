@@ -8,10 +8,10 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from analysis.headers import analyze_headers  # noqa: E402
-from analysis.mime import attachments, mime_tree, parse_bytes  # noqa: E402
-from app.config import settings  # noqa: E402
-from protocols.pop3_raw import Pop3Client  # noqa: E402
+from analysis.headers import analyze_headers
+from analysis.mime import attachments, mime_tree, parse_bytes
+from app.config import settings
+from protocols.pop3_raw import Pop3Client
 
 
 def main(limit: int) -> None:
@@ -19,7 +19,7 @@ def main(limit: int) -> None:
     c.connect()
     c.user(settings.gmail_address)
     c.pass_(settings.gmail_app_password)
-    count, size = c.stat()
+    count, _size = c.stat()
     uids = dict(c.uidl())
     fetched = [(n, c.retr(n)) for n in range(max(1, count - limit + 1), count + 1)]
     c.quit()
