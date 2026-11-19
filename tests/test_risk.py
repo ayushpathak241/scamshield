@@ -31,7 +31,7 @@ def placeholders(text):
 
 
 def test_every_scored_code_has_all_three_languages_with_same_placeholders():
-    assert SCORED <= set(i18n.REASONS), sorted(SCORED - set(i18n.REASONS))
+    assert set(i18n.REASONS) >= SCORED, sorted(SCORED - set(i18n.REASONS))
     for code, table in {**i18n.REASONS, **i18n.LIMITATIONS}.items():
         assert set(table) == {"en", "hi", "mr"}, code
         assert all(table[lang].strip() for lang in table), code

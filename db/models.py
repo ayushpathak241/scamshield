@@ -5,12 +5,14 @@ kept only in scans.raw_email and must be purged after 30 days (worker job).
 """
 from datetime import UTC, datetime
 
-from sqlalchemy import JSON, DateTime, ForeignKey, Integer, String, Text
+from sqlalchemy import JSON, Boolean, DateTime, ForeignKey, Integer, LargeBinary, String, Text, UniqueConstraint
+from sqlalchemy.dialects.mysql import LONGBLOB
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
 
 
 def utcnow() -> datetime:
-    return datetime.now(UTC)
+    """Naive UTC: DB DATETIME columns carry no timezone, so every comparison uses naive UTC too."""
+    return datetime.now(UTC).replace(tzinfo=None)
 
 
 class Base(DeclarativeBase):
@@ -23,17 +25,25 @@ class User(Base):
     email: Mapped[str] = mapped_column(String(255), unique=True, index=True)
     password_hash: Mapped[str] = mapped_column(String(255))
     role: Mapped[str] = mapped_column(String(10), default="user")  # user | admin
+    is_active: Mapped[bool] = mapped_column(Boolean, default=True, server_default="1")
     created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
 
 
 class Scan(Base):
     __tablename__ = "scans"
     id: Mapped[int] = mapped_column(primary_key=True)
+    public_id: Mapped[str] = mapped_column(String(24), unique=True, index=True)  # unguessable; the link capability
     user_id: Mapped[int | None] = mapped_column(ForeignKey("users.id"), nullable=True)
     source: Mapped[str] = mapped_column(String(10))  # forward|inbox|paste|upload|ftp
+    input_type: Mapped[str] = mapped_column(String(10), default="eml", server_default="eml")  # eml|text|link|headers
+    status: Mapped[str] = mapped_column(String(10), default="queued", index=True)  # queued|running|done|failed
+    error: Mapped[str | None] = mapped_column(Text, nullable=True)
+    subject: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    sender: Mapped[str | None] = mapped_column(String(255), nullable=True)
     verdict: Mapped[str | None] = mapped_column(String(12), nullable=True)  # Safe|Suspicious|Scam
     score: Mapped[int | None] = mapped_column(Integer, nullable=True)  # 0-100
-    raw_email: Mapped[str | None] = mapped_column(Text, nullable=True)  # purge after 30 days
+    raw_email: Mapped[bytes | None] = mapped_column(
+        LargeBinary().with_variant(LONGBLOB(), "mysql"), nullable=True)  # raw bytes; purged after 30 days
     created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow, index=True)
     results: Mapped[list["ScanResult"]] = relationship(back_populates="scan")
 
@@ -56,6 +66,9 @@ class Job(Base):
     payload: Mapped[dict] = mapped_column(JSON, default=dict)
     status: Mapped[str] = mapped_column(String(10), default="queued", index=True)  # queued|running|done|failed
     attempts: Mapped[int] = mapped_column(Integer, default=0)
+    max_attempts: Mapped[int] = mapped_column(Integer, default=3, server_default="3")
+    run_after: Mapped[datetime] = mapped_column(DateTime, default=utcnow, index=True)  # retry back-off
+    locked_by: Mapped[str | None] = mapped_column(String(80), nullable=True)
     error: Mapped[str | None] = mapped_column(Text, nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
     updated_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow, onupdate=utcnow)
@@ -64,10 +77,12 @@ class Job(Base):
 class IOC(Base):
     """Indicators of compromise seen in scans (domain, url, ip, hash)."""
     __tablename__ = "iocs"
+    __table_args__ = (UniqueConstraint("kind", "value", name="uq_ioc_kind_value"),)
     id: Mapped[int] = mapped_column(primary_key=True)
     kind: Mapped[str] = mapped_column(String(10), index=True)
     value: Mapped[str] = mapped_column(String(512), index=True)
     first_seen: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
+    last_seen: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
     seen_count: Mapped[int] = mapped_column(Integer, default=1)
 
 

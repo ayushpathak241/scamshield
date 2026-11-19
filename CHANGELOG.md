@@ -47,3 +47,12 @@
 - `analysis/complaint.py`: copy-ready cybercrime.gov.in / 1930 summary with defanged URLs/addresses, attachment hashes, fill-in-yourself section; never auto-submits.
 - Verified on real mail: two genuine Google/abuse.ch emails -> Safe (0 and 11) although the text model rated them 90-95% scam-like. First run exposed link-wrapper noise (c.gle): added Google link domains and a weaker weight for text-vs-link mismatches that land on official domains (score 22 -> 0, scan 42 s -> 7 s).
 - Gmail POP behaviour learned: each message is served to a POP client only once; `recent:<address>` re-lists the last 30 days; reconnecting immediately can return a transient error. Phase 8 must save each message on RETR and retry with backoff.
+
+## Phase 7 — API, authentication, jobs table, worker
+- `app/security.py`: bcrypt passwords (uniform error + timing for unknown users), HS256 JWT (Bearer header or httpOnly cookie), roles read from the DB not the token, CSRF header required for cookie-authenticated writes, in-memory sliding-window rate limiter, audit log (never secrets).
+- `app/routers/`: `/api/auth/{register,login,logout,me}`, `/api/scans` (paste/link/headers/text), `/api/scans/upload` (.eml, 10 MB cap), `/api/scans/{id}` (+`/complaint?lang=en|hi|mr`), `/api/scans` listing (scoped to the user, admin sees all), `/api/admin/stats`. Anonymous scans allowed with stricter limits; owned scans are 404 to everyone else. Security headers middleware.
+- `worker/`: DB-backed queue (atomic claim, exponential back-off, stale-job recovery, periodic feed refresh and 30-day raw-mail purge), `python -m worker.main` with threads; scan jobs are claimed before housekeeping jobs.
+- `python -m app.cli create-admin EMAIL`, `make worker`, `make admin EMAIL=...`, compose `worker` service, explicit `ruff.toml` (local == CI).
+- Schema: scan public id/status/subject/sender, raw mail as BLOB, job retry columns, IOC uniqueness; Alembic batch mode.
+- Bugs found by tests / live run: bulk updates crashed on naive-vs-aware datetimes (now naive UTC everywhere); a long feed download blocked all scans (threads + priority); **httpx INFO logs printed the abuse.ch key in the URL** (HTTP client logging silenced); feed download used quadratic bytes concatenation (now chunk list + time limit).
+- Verified live: real server + separate worker, link scan -> Safe Browsing match -> Scam 90, `.eml` upload -> Scam 100, complaint in Marathi.

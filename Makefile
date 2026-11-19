@@ -1,6 +1,6 @@
 PY=.venv/bin/python
 
-.PHONY: venv dev test lint migrate up down logs train
+.PHONY: venv dev worker admin test lint migrate up down logs train
 
 venv:
 	/opt/homebrew/bin/python3.12 -m venv .venv
@@ -13,6 +13,13 @@ migrate:
 
 dev: migrate
 	$(PY) -m uvicorn app.main:app --reload --port 8443
+
+worker:
+	$(PY) -m worker.main
+
+# usage: make admin EMAIL=you@example.com   (asks for the password)
+admin:
+	$(PY) -m app.cli create-admin $(EMAIL)
 
 test:
 	$(PY) -m pytest -q

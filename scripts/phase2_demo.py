@@ -42,7 +42,9 @@ def main(limit: int) -> None:
 
     print("\n=== Auth checks on real inbox mail ===")
     c = Pop3Client(settings.pop3_host, settings.pop3_port)
-    c.connect(); c.user(settings.gmail_address); c.pass_(settings.gmail_app_password)
+    c.connect()
+    c.user(settings.gmail_address)
+    c.pass_(settings.gmail_app_password)
     count, _ = c.stat()
     mails = [c.retr(n) for n in range(max(1, count - limit + 1), count + 1)]
     c.quit()

@@ -22,7 +22,8 @@ def run_migrations_offline():
 def run_migrations_online():
     engine = create_engine(settings.database_url)
     with engine.connect() as conn:
-        context.configure(connection=conn, target_metadata=target_metadata)
+        # batch mode lets Alembic 'ALTER' columns on SQLite too (it recreates the table)
+        context.configure(connection=conn, target_metadata=target_metadata, render_as_batch=True)
         with context.begin_transaction():
             context.run_migrations()
 

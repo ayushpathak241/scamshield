@@ -78,9 +78,13 @@ def _safe(fn, *args, default=None):
         return default if default is not None else {"error": type(exc).__name__}
 
 
-def analyze_email(raw: bytes, offline: bool = False, deep_links: int = 3, session=None) -> dict:
+def analyze_email(raw: bytes, offline: bool = False, deep_links: int = 3, session=None, headerless: bool = False) -> dict:
+    """`headerless=True`: the input was a pasted link/text, so a missing sender is expected, not suspicious."""
     msg = parse_bytes(raw)
     headers = analyze_headers(msg)
+    if headerless:
+        headers["mismatches"] = [m for m in headers["mismatches"] if m["code"] != "no_from_domain"]
+        headers["headers_limited"] = True
     parts = bodies(msg)
     meta = {"subject": str(msg["Subject"] or ""), "from": str(msg["From"] or ""), "date": str(msg["Date"] or ""),
             "message_id": str(msg["Message-ID"] or ""), "reply_to": str(msg["Reply-To"] or ""),
@@ -110,11 +114,11 @@ def analyze_email(raw: bytes, offline: bool = False, deep_links: int = 3, sessio
         candidates = sorted((lk for lk in links if lk["flags"] or lk["host"] not in official_hosts),
                             key=lambda lk: -len(lk["flags"]))[:deep_links]
         with ThreadPoolExecutor(max_workers=6) as pool:
-            f_auth = pool.submit(_safe, run_auth_checks, msg, raw, headers["hops"])
+            f_auth = None if headerless else pool.submit(_safe, run_auth_checks, msg, raw, headers["hops"])
             f_rdap = (pool.submit(_safe, lookup_domain, from_domain)
                       if from_domain and from_domain not in official_hosts else None)
             f_links = [(lk, pool.submit(_safe, _deep_link, lk)) for lk in candidates]
-            checks["auth"] = f_auth.result(timeout=TASK_TIMEOUT)
+            checks["auth"] = f_auth.result(timeout=TASK_TIMEOUT) if f_auth else {}  # no sender/signature to check
             checks["sender_rdap"] = f_rdap.result(timeout=TASK_TIMEOUT) if f_rdap else None
             for lk, fut in f_links:
                 lk.update(fut.result(timeout=TASK_TIMEOUT))

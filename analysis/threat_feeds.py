@@ -58,18 +58,21 @@ def normalize_url(url: str) -> tuple[str, str]:
 # --------------------------------------------------------------------------
 # Downloading + cache
 # --------------------------------------------------------------------------
-def _download(url: str, client: httpx.Client | None, headers: dict | None = None) -> str:
+def _download(url: str, client: httpx.Client | None, headers: dict | None = None, deadline: float = 180.0) -> str:
     own = client is None
     client = client or httpx.Client(timeout=30.0, follow_redirects=True)
+    started, size, chunks = time.monotonic(), 0, []
     try:
         with client.stream("GET", url, headers=headers or {}) as r:
             r.raise_for_status()
-            body = b""
             for chunk in r.iter_bytes():
-                body += chunk
-                if len(body) > MAX_FEED_BYTES:
+                chunks.append(chunk)
+                size += len(chunk)
+                if size > MAX_FEED_BYTES:
                     raise ValueError("feed larger than 30 MB, refusing")
-        return body.decode("utf-8", "replace")
+                if time.monotonic() - started > deadline:
+                    raise TimeoutError("feed download took longer than the time limit")
+        return b"".join(chunks).decode("utf-8", "replace")
     finally:
         if own:
             client.close()

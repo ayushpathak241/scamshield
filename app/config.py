@@ -10,6 +10,9 @@ class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
     jwt_secret: str = "dev-only-change-me"
+    token_hours: int = 8
+    cookie_secure: bool = False  # set COOKIE_SECURE=1 once the app is served over HTTPS
+    scan_offline: bool = False  # SCAN_OFFLINE=1: worker skips live network checks (demos, tests)
     database_url: str = "sqlite:///./data/scamshield.db"
 
     gmail_address: str = ""

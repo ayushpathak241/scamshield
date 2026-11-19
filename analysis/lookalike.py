@@ -242,8 +242,8 @@ def analyze_domain(domain: str) -> dict:
 
 def analyze_domains(domains: list[str]) -> list[dict]:
     seen, results = set(), []
-    for d in domains:
-        d = (d or "").lower().strip()
+    for raw_domain in domains:
+        d = (raw_domain or "").lower().strip()
         if d and d not in seen:
             seen.add(d)
             results.append(analyze_domain(d))

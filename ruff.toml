@@ -1,0 +1,15 @@
+# Same rules locally and in CI (.github/workflows/ci.yml runs `ruff check .`).
+line-length = 140
+target-version = "py311"
+extend-exclude = ["db/migrations/versions"]
+
+[lint]
+select = ["F", "E4", "E7", "E9", "I", "B", "UP", "SIM", "RUF", "BLE", "PLW", "FURB"]
+ignore = [
+    "RUF001", "RUF002", "RUF003",  # Hindi/Marathi text is intentional
+    "SIM108",                      # keep explicit if/else where it reads better
+]
+
+[lint.flake8-bugbear]
+# FastAPI's dependency-injection idiom puts Depends()/File() in argument defaults
+extend-immutable-calls = ["fastapi.Depends", "fastapi.File", "fastapi.Query", "fastapi.Form"]
