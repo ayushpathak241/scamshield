@@ -24,3 +24,4 @@
 - `analysis/network.py`: ICMP ping (icmplib), traceroute (icmplib, falls back to system traceroute on macOS), TCP port checks.
 - `docs/SECURITY.md`; local HTTP/TLS test servers prove the safety rules offline.
 - Found by live testing: hosts may reset rapid repeat TLS connections (added one retry); icmplib traceroute needs root on macOS.
+- Traceroute verified on the dev Mac's network: all probes unanswered in both UDP and ICMP mode (network filters TTL-exceeded), so reports now say so explicitly (`note`, `responding_hops`). Redirect trace, TLS check and ping now share one validated IP.

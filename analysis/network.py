@@ -85,7 +85,21 @@ def _system_traceroute(ip: str, max_hops: int) -> dict:
     return {"method": "system traceroute", "hops": parse_traceroute_output(proc.stdout)}
 
 
+NO_REPLY_NOTE = ("No router answered the traceroute probes. Your network or ISP probably filters ICMP "
+                 "'time exceeded' replies (common on campus Wi-Fi and mobile hotspots); this does not mean the "
+                 "site is down.")
+
+
 def do_traceroute(ip: str, max_hops: int = 20) -> dict:
+    result = _traceroute(ip, max_hops)
+    hops = result.get("hops", [])
+    result["responding_hops"] = sum(1 for h in hops if h["address"])
+    if hops and not result["responding_hops"]:
+        result["note"] = NO_REPLY_NOTE
+    return result
+
+
+def _traceroute(ip: str, max_hops: int) -> dict:
     try:
         hops = icmplib.traceroute(ip, count=1, interval=0.05, timeout=1.5, max_hops=max_hops,
                                   fast=True, privileged=False)
@@ -98,9 +112,13 @@ def do_traceroute(ip: str, max_hops: int = 20) -> dict:
 
 
 def analyze_network(host: str, allow_private: bool = False, ports: tuple[int, ...] = (80, 443),
-                    do_trace: bool = True) -> dict:
+                    do_trace: bool = True, ip: str | None = None) -> dict:
+    """`ip`: reuse the address the redirect tracer already validated, so every check
+    talks to the same server (big sites rotate addresses between DNS lookups)."""
     try:
-        ip = netsafe.resolve_public(host, allow_private=allow_private)[0]
+        ip = ip or netsafe.resolve_public(host, allow_private=allow_private)[0]
+        if ip and not allow_private:
+            netsafe.resolve_public(ip)  # a supplied IP must pass the SSRF guard too
     except SsrfBlocked as exc:
         return {"host": host, "error": str(exc),
                 "flags": [{"code": "ssrf_blocked", "severity": "high", "detail": str(exc)}]}

@@ -31,18 +31,20 @@ def show(url: str) -> None:
         return
     host = trace["hops"][-1]["host"]
     if trace["hops"][-1]["url"].startswith("https://"):
-        t = inspect_tls(host)
+        t = inspect_tls(host, connect_ip=trace['hops'][-1]['ip'])
         print(f"  TLS {t.get('tls_version')} {t.get('cipher')} alpn={t.get('alpn')} issuer={t.get('issuer_cn')} "
               f"age={t.get('age_days')}d left={t.get('days_left')}d trusted={t.get('trusted')} "
               f"self_signed={t.get('self_signed')} host_match={t.get('hostname_match')}")
         print("  TLS flags:", [f["code"] for f in t["flags"]] or "none")
-    n = analyze_network(host)
+    n = analyze_network(host, ip=trace['hops'][-1]['ip'])
     ping = n["ping"]
     print(f"  ping {n['ip']}: alive={ping.get('is_alive')} avg={ping.get('rtt_avg')}ms loss={ping.get('packet_loss_pct')}% "
           f"{ping.get('error', '')}")
     print("  ports:", [(p["port"], p["state"]) for p in n["ports"]])
     tr = n.get("traceroute", {})
-    print(f"  traceroute ({tr.get('method')}):", [(h["distance"], h["address"]) for h in tr.get("hops", [])] or tr.get("error"))
+    print(f"  traceroute ({tr.get('method')}):", [(h["distance"], h["address"]) for h in tr.get("hops", []) if h["address"]] or tr.get("error"))
+    if tr.get("note"):
+        print("  note:", tr["note"])
 
 
 if __name__ == "__main__":

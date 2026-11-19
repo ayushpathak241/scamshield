@@ -121,3 +121,10 @@ def test_parse_traceroute_output():
     assert [h["distance"] for h in hops] == [1, 2, 3, 4]
     assert hops[1]["address"] is None and hops[0]["avg_rtt"] == 2.314
     assert hops[3]["address"] == "8.8.8.8" and hops[3]["packets_received"] == 1
+
+
+def test_traceroute_without_replies_explains_itself(monkeypatch):
+    stars = {"method": "system traceroute", "hops": [{"distance": i, "address": None} for i in (1, 2, 3)]}
+    monkeypatch.setattr(network, "_traceroute", lambda ip, max_hops: dict(stars))
+    r = network.do_traceroute("8.8.8.8")
+    assert r["responding_hops"] == 0 and "filters ICMP" in r["note"]
