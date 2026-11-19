@@ -1,6 +1,13 @@
 PY=.venv/bin/python
 
-.PHONY: venv dev worker admin test lint migrate up down logs train
+# usage: make ftp-account EMAIL=you@example.com   (prints the FTP password once)
+ftp-account:
+	$(PY) -m app.cli ftp-account $(EMAIL)
+
+ftp:
+	$(PY) -m ftp.server
+
+.PHONY: venv dev worker admin ftp ftp-account test lint migrate up down logs train
 
 venv:
 	/opt/homebrew/bin/python3.12 -m venv .venv

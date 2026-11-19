@@ -14,7 +14,7 @@ import threading
 
 from app.config import settings
 from db.session import SessionLocal
-from worker import mail_loop, queue
+from worker import ftp_watcher, mail_loop, queue
 from worker.handlers import HANDLERS, PERIODIC
 
 log = logging.getLogger("scamshield.worker")
@@ -88,6 +88,19 @@ def mail_poller(stop: threading.Event) -> None:
         stop.wait(min(300, settings.mail_poll_seconds * 2 ** min(failures, 3)) if failures else settings.mail_poll_seconds)
 
 
+def ftp_sweeper(stop: threading.Event) -> None:
+    """Every 30 s: ingest files that are sitting in the admins' FTP drop folders."""
+    while not stop.is_set():
+        try:
+            with SessionLocal() as db:
+                counts = ftp_watcher.sweep_once(db)
+            if counts:
+                log.info("ftp sweep: %s", counts)
+        except Exception:
+            log.exception("ftp sweep failed (will retry)")
+        stop.wait(30)
+
+
 def main() -> None:
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(name)s %(levelname)s %(message)s")
     # httpx logs every request URL at INFO, and some URLs (e.g. the URLhaus export) contain an API key
@@ -108,6 +121,8 @@ def main() -> None:
     if settings.mail_loop_enabled and settings.gmail_address and settings.gmail_app_password:
         threads.append(threading.Thread(target=mail_poller, args=(stop,), name="mail-poller", daemon=True))
         log.info("forward-to-check mail loop enabled (poll every %s s)", settings.mail_poll_seconds)
+    if settings.ftp_enabled:
+        threads.append(threading.Thread(target=ftp_sweeper, args=(stop,), name="ftp-sweeper", daemon=True))
     for t in threads:
         t.start()
     log.info("worker %s started with %s job threads", host, threads_wanted)

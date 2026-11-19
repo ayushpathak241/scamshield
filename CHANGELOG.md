@@ -79,3 +79,10 @@
 - DNS Inspector: live cross-check of every answer against dnspython (match badge) and a `dig`-style rendering.
 - `docs/WIRESHARK.md`: filters and "what to point at" for TCP handshake/teardown, DNS over UDP and the TC->TCP fallback, clear-text POP3/SMTP (base64 AUTH, dot-stuffing), TLS (SNI, STARTTLS downgrade point), decrypting your own TLS with `SSLKEYLOGFILE` (verified), ICMP/traceroute (and why this carrier network shows no Time Exceeded), ALPN, NAT64 addresses.
 - Verified for real: raw SMTP sent a message to the ScamShield Gmail over TLS 1.3 (note: AUTH is advertised only after STARTTLS), raw POP3 fetched it back, dot-stuffing survived; DNS cross-check matched dnspython on 4/4 live queries including the 17-record TCP-fallback TXT.
+
+## Phase 11 — FTP drop folder + admin dashboard
+- `ftp/server.py` (pyftpdlib): per-admin account (`ftp_accounts` table, random password shown once, bcrypt-hashed, rotating/disabling is immediate), upload-only (`elw`), jailed folders, 5 connections/IP, localhost-bound by default; `ftp/ingest.py`: .eml only, size/rate limits, e-mail sanity check, symlink refusal, dedupe by SHA-256, archive to `processed/`.
+- `worker/ftp_watcher.py`: 30-second sweeper (skips files modified in the last 5 s) as a safety net; `source=ftp` scans link to the admin, `scans.origin` stores the file name.
+- Admin API `/api/admin/ftp` (+ account create/rotate/disable) and a dashboard panel with Cyberduck instructions, a show-once password box and live result rows; `python -m app.cli ftp-account`, `make ftp`, `make ftp-account`, compose `ftp` service (ports published on 127.0.0.1 only).
+- Bug found by the tests: the upload size limit never ran because pyftpdlib aliases `handle_read_event = handle_read` (the event loop calls the alias), so overriding `handle_read` was bypassed; now overrides `handle_read_event` and sets an explicit 552 reply.
+- Plain FTP is unencrypted: documented (`docs/FTP.md`); FTPS needs pyOpenSSL (outside the library list). `docs/WIRESHARK.md` gained an FTP section (control vs data connection, PASV port arithmetic).

@@ -13,8 +13,20 @@
     <div class="grid two">
       <section class="card"><h2 data-i18n="top_domains">Top look-alike domains</h2><div id="domains"></div></section>
       <section class="card"><h2 data-i18n="jobs">Job queue</h2><div id="jobs"></div>
-        <h3>FTP drop folder</h3><p class="muted">Bulk <code>.eml</code> scans from the FTP server appear here once the FTP service is added (next phases).</p></section>
+        </section>
     </div>
+    <section class="card stack" id="ftp-card" aria-labelledby="ftp-title">
+      <h2 id="ftp-title">FTP drop folder (bulk scanning)</h2>
+      <p class="muted">Upload saved <code>.eml</code> files with any FTP client (for example Cyberduck). Each file is scanned automatically and its result appears below. The FTP account is <strong>upload-only</strong>, has its own password (separate from your login), and plain FTP sends that password unencrypted, so keep the server on this computer or behind a VPN/SSH tunnel.</p>
+      <div id="ftp-account"></div>
+      <div id="ftp-secret" class="alert warn" hidden role="alert"></div>
+      <div class="row">
+        <button class="btn btn-primary" type="button" id="ftp-rotate">Create / reset FTP password</button>
+        <label class="row" style="font-weight:400"><input type="checkbox" id="ftp-all"> Show every admin's uploads</label>
+      </div>
+      <div id="ftp-status" class="alert" hidden role="status" aria-live="polite"></div>
+      <div id="ftp-results"></div>
+    </section>
     <section class="card"><h2 data-i18n="recent_scams">Recent scams</h2><div id="recent"></div></section>
   </div>
 </section>

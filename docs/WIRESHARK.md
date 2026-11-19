@@ -108,6 +108,16 @@ Run the worker (`make worker`) and capture on `en0` with `tcp.port == 995 || tcp
 * after you forward a mail, a longer one that downloads it, then an **SMTP + STARTTLS** connection to `smtp.gmail.com:587` carrying the PDF report out.
   Sizes of the `Application Data` records roughly match the mail and the ~6 KB PDF.
 
+## 8. FTP: two connections, clear text, passive mode
+*Syllabus: FTP, TCP, client-server.* ScamShield's admin FTP drop folder is plain FTP on `127.0.0.1:2121`, ideal for Wireshark.
+1. Capture on **`Loopback: lo0`**, filter `tcp.port == 2121 || tcp.portrange == 30000-30009`.
+2. Upload a file with Cyberduck (see `docs/FTP.md`) or Python: `python -c "import ftplib; f=ftplib.FTP(); f.connect('127.0.0.1',2121); f.login('admin1','PASSWORD'); f.storbinary('STOR t.eml', open('tests/fixtures/sample_clean.eml','rb'))"`.
+3. Follow the TCP stream of the **control connection** (port 2121): `220` banner, `USER admin1`, `PASS …` **in clear text**, `230 Login successful`,
+   `TYPE I`, `EPSV`/`PASV`, then **`227 Entering Passive Mode (127,0,0,1,117,48)`**: the data port is `117*256 + 48 = 30000`.
+4. The file itself travels on a **second TCP connection** to that port (a new handshake, then the raw bytes, then FIN); back on the control connection
+   you see `STOR t.eml`, `150 Opening data connection`, `226 Transfer complete`. This "out-of-band" control channel is what makes FTP different from HTTP or SMTP.
+5. Compare with **active mode** (`ftp.set_pasv(False)`): the *client* sends `PORT 127,0,0,1,x,y` and the *server* connects back to it, which is why firewalls and NAT dislike it.
+
 ## Cheat-sheet of display filters
 | Goal | Filter |
 |---|---|
@@ -121,6 +131,7 @@ Run the worker (`make worker`) and capture on `en0` with `tcp.port == 995 || tcp
 | Time Exceeded only | `icmp.type == 11 \|\| icmpv6.type == 3` |
 | Mail ports | `tcp.port in {110 995 25 587 465}` |
 | The offline lab | `tcp.port == 1110 \|\| tcp.port == 1025` |
+| FTP control + data | `tcp.port == 2121 \|\| tcp.portrange == 30000-30009` |
 
 ## Troubleshooting
 | Problem | Fix |

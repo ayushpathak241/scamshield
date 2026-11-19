@@ -43,6 +43,7 @@ class Scan(Base):
     source_uid: Mapped[str | None] = mapped_column(String(128), nullable=True, index=True)  # POP3 UIDL: never process a mail twice
     submitter_hash: Mapped[str | None] = mapped_column(String(64), nullable=True, index=True)  # hashed forwarder address, for rate limits
     replied_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    origin: Mapped[str | None] = mapped_column(String(255), nullable=True)  # e.g. the file name of an FTP drop
     verdict: Mapped[str | None] = mapped_column(String(12), nullable=True)  # Safe|Suspicious|Scam
     score: Mapped[int | None] = mapped_column(Integer, nullable=True)  # 0-100
     raw_email: Mapped[bytes | None] = mapped_column(
@@ -105,3 +106,17 @@ class AuditLog(Base):
     action: Mapped[str] = mapped_column(String(60))
     detail: Mapped[str | None] = mapped_column(Text, nullable=True)  # never secrets
     created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
+
+
+class FtpAccount(Base):
+    """One FTP login per admin. Its password is separate from the web password (FTP sends it in clear text) and the
+    account can only upload .eml files into its own drop folder."""
+    __tablename__ = "ftp_accounts"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), unique=True)
+    username: Mapped[str] = mapped_column(String(64), unique=True, index=True)
+    password_hash: Mapped[str] = mapped_column(String(255))
+    enabled: Mapped[bool] = mapped_column(Boolean, default=True, server_default="1")
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
+    last_login_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    last_upload_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)

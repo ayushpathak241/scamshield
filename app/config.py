@@ -31,6 +31,18 @@ class Settings(BaseSettings):
     reply_per_sender_per_hour: int = 10
     reply_per_day: int = 200  # Gmail SMTP allows about 500 messages/day
 
+    # FTP drop folder (bulk .eml scanning for admins)
+    ftp_enabled: bool = True
+    ftp_host: str = "127.0.0.1"  # local only by default: plain FTP sends passwords in clear text
+    ftp_port: int = 2121
+    ftp_passive_start: int = 30000
+    ftp_passive_end: int = 30009
+    ftp_masquerade_address: str = ""  # public/host address advertised in passive mode (needed behind Docker/NAT)
+    ftp_drop_dir: str = "./ftp_drop"
+    ftp_max_file_mb: int = 10
+    ftp_per_hour: int = 200
+    ftp_offline: bool = False  # True: bulk scans skip live network checks (fast, deterministic)
+
     safe_browsing_api_key: str = ""
     abusech_auth_key: str = ""
     maxmind_account_id: str = ""
