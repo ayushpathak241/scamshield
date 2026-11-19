@@ -1,0 +1,181 @@
+{
+  "dataset": {
+    "file": "Phishing_Email.csv",
+    "sha256": "18ef4fff1acb8986f0ab01e83ede6025420c829656af5a377560fce17e153b97",
+    "unique_emails": 17497,
+    "phishing_share": 0.3729,
+    "train": 13997,
+    "test": 3500
+  },
+  "cv_5fold_on_train": {
+    "logistic_regression": {
+      "precision": {
+        "mean": 0.9748,
+        "std": 0.0015
+      },
+      "recall": {
+        "mean": 0.9856,
+        "std": 0.0045
+      },
+      "f1": {
+        "mean": 0.9802,
+        "std": 0.0021
+      },
+      "accuracy": {
+        "mean": 0.9851,
+        "std": 0.0015
+      },
+      "seconds": 9.9
+    },
+    "naive_bayes": {
+      "precision": {
+        "mean": 0.9844,
+        "std": 0.0038
+      },
+      "recall": {
+        "mean": 0.9527,
+        "std": 0.0042
+      },
+      "f1": {
+        "mean": 0.9683,
+        "std": 0.003
+      },
+      "accuracy": {
+        "mean": 0.9767,
+        "std": 0.0022
+      },
+      "seconds": 8.8
+    },
+    "linear_svm": {
+      "precision": {
+        "mean": 0.9772,
+        "std": 0.0006
+      },
+      "recall": {
+        "mean": 0.9849,
+        "std": 0.0036
+      },
+      "f1": {
+        "mean": 0.981,
+        "std": 0.0019
+      },
+      "accuracy": {
+        "mean": 0.9858,
+        "std": 0.0014
+      },
+      "seconds": 9.1
+    },
+    "random_forest": {
+      "precision": {
+        "mean": 0.961,
+        "std": 0.0028
+      },
+      "recall": {
+        "mean": 0.9684,
+        "std": 0.0062
+      },
+      "f1": {
+        "mean": 0.9647,
+        "std": 0.0029
+      },
+      "accuracy": {
+        "mean": 0.9736,
+        "std": 0.0021
+      },
+      "seconds": 41.3
+    }
+  },
+  "selected": "linear_svm",
+  "holdout": {
+    "precision": 0.9772,
+    "recall": 0.9831,
+    "f1": 0.9801,
+    "accuracy": 0.9851,
+    "confusion_matrix": [
+      [
+        2165,
+        30
+      ],
+      [
+        22,
+        1283
+      ]
+    ],
+    "n": 3500
+  },
+  "external": {
+    "spamassassin_hard_ham": {
+      "n": 250,
+      "flagged_as_phishing_rate": 0.1,
+      "note": "legitimate but spammy-looking mail; flagged rate = false-positive rate"
+    },
+    "spamassassin_spam": {
+      "n": 1395,
+      "flagged_as_phishing_rate": 0.9799,
+      "note": "unsolicited bulk mail (not strictly phishing); flagged rate = detection rate"
+    },
+    "synthetic_india": {
+      "precision": 0.6,
+      "recall": 0.875,
+      "f1": 0.7119,
+      "accuracy": 0.6458,
+      "confusion_matrix": [
+        [
+          10,
+          14
+        ],
+        [
+          3,
+          21
+        ]
+      ],
+      "n": 48
+    }
+  },
+  "top_terms": {
+    "phishing": [
+      "2005",
+      "click",
+      "remove",
+      "2004",
+      "free",
+      "site",
+      "life",
+      "email",
+      "money",
+      "spamassassin sightings",
+      "mobile",
+      "sightings",
+      "hello",
+      "quality",
+      "viagra",
+      "reply",
+      "online",
+      "mortgage",
+      "removed",
+      "best"
+    ],
+    "safe": [
+      "enron",
+      "wrote",
+      "thanks",
+      "2002",
+      "language",
+      "university",
+      "vince",
+      "edu",
+      "louise",
+      "attached",
+      "linguistics",
+      "2001",
+      "url",
+      "url http",
+      "2000",
+      "questions",
+      "english",
+      "forwarded",
+      "houston",
+      "713"
+    ]
+  }
+}

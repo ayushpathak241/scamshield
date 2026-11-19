@@ -32,3 +32,10 @@
 - `analysis/threat_feeds.py`: OpenPhish + URLhaus cached in `feed_cache` (new `host` column + migration), shared-hosting-safe matching, refresh-if-stale for the worker; Google Safe Browsing with header-borne key and cacheDuration caching.
 - Terms verified live: URLhaus now needs a free Auth-Key (old download links return 410); OpenPhish feed moved to a public GitHub file. Both feeds and Safe Browsing are non-commercial only.
 - Real URLhaus feed verified (115,960 URLs). It exposed a false positive: ~98% of entries are on github.com / raw.githubusercontent.com, so host-level matching flagged github.com itself. Fix: expanded shared-host list and never host-match official brand domains (exact-URL matches still apply everywhere); one flag per feed/match type; regression tests added.
+
+## Phase 5 — ML models
+- `ml/train_email.py`: TF-IDF + logistic regression / naive Bayes / linear SVM / random forest, stratified 5-fold CV, hold-out test, external checks (SpamAssassin, synthetic Indian set). Chosen: linear SVM (CV F1 0.981), calibrated for probabilities. 1.4 MB.
+- `ml/train_url.py`: 53 lexical features + Random Forest, evaluation grouped by domain (unseen-domain F1 0.811), external checks (live OpenPhish recall 76.9%, brand homepages FP 0%). 13 MB.
+- Found and fixed a dataset shortcut: bare-domain URLs were 80% phishing, so the first model flagged 88% of official brand homepages; equalised bare-domain share, FP -> 0%.
+- Real spot check: legit Google notification emails still score 0.90-0.95 on the text model, so ML stays a weighted signal only.
+- `ml/predict.py` (graceful when models are missing), versioned models in `ml/models/`, `ml/DATASETS.md`, auto-generated `ml/REPORT.md`, `make train`.

@@ -1,6 +1,6 @@
 PY=.venv/bin/python
 
-.PHONY: venv dev test lint migrate up down logs
+.PHONY: venv dev test lint migrate up down logs train
 
 venv:
 	/opt/homebrew/bin/python3.12 -m venv .venv
@@ -28,3 +28,8 @@ down:
 
 logs:
 	docker compose logs -f
+
+train:
+	$(PY) -m ml.train_email
+	$(PY) -m ml.train_url
+	$(PY) -m ml.make_report

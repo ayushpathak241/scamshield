@@ -1,0 +1,56 @@
+{
+  "selected": "linear_svm",
+  "holdout": {
+    "precision": 0.9772,
+    "recall": 0.9831,
+    "f1": 0.9801,
+    "accuracy": 0.9851,
+    "confusion_matrix": [
+      [
+        2165,
+        30
+      ],
+      [
+        22,
+        1283
+      ]
+    ],
+    "n": 3500
+  },
+  "external": {
+    "spamassassin_hard_ham": {
+      "n": 250,
+      "flagged_as_phishing_rate": 0.1,
+      "note": "legitimate but spammy-looking mail; flagged rate = false-positive rate"
+    },
+    "spamassassin_spam": {
+      "n": 1395,
+      "flagged_as_phishing_rate": 0.9799,
+      "note": "unsolicited bulk mail (not strictly phishing); flagged rate = detection rate"
+    },
+    "synthetic_india": {
+      "precision": 0.6,
+      "recall": 0.875,
+      "f1": 0.7119,
+      "accuracy": 0.6458,
+      "confusion_matrix": [
+        [
+          10,
+          14
+        ],
+        [
+          3,
+          21
+        ]
+      ],
+      "n": 48
+    }
+  },
+  "dataset_sha256": "18ef4fff1acb8986f0ab01e83ede6025420c829656af5a377560fce17e153b97",
+  "kind": "email_text",
+  "version": 1,
+  "file": "email_text_v1.joblib",
+  "trained_at": "2026-11-19T05:20:00.951968+00:00",
+  "sklearn": "1.9.1",
+  "size_mb": 1.47
+}

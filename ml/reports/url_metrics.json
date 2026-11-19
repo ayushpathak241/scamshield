@@ -1,0 +1,121 @@
+{
+  "dataset": {
+    "file": "urls.json",
+    "sha256": "32cfba42892c915b041a3f0ca6ffd0f484b2590c4c2ca91b13d3ea1330b2c9bd",
+    "unique_urls": 731184,
+    "domains": 228532,
+    "phishing_share": 0.2991,
+    "train": 592193,
+    "test": 138991
+  },
+  "bare_domain_balancing": {
+    "bare_share_before": {
+      "0": 0.113,
+      "1": 0.548
+    },
+    "added_benign_homepages": 79001,
+    "dropped_phishing_bare": 143831,
+    "bare_share_after": {
+      "0": 0.25,
+      "1": 0.25
+    }
+  },
+  "features": 53,
+  "cv_grouped_5fold": {
+    "precision": {
+      "mean": 0.7672,
+      "std": 0.0126
+    },
+    "recall": {
+      "mean": 0.8374,
+      "std": 0.006
+    },
+    "f1": {
+      "mean": 0.8007,
+      "std": 0.0052
+    },
+    "accuracy": {
+      "mean": 0.8744,
+      "std": 0.0046
+    }
+  },
+  "holdout_unseen_domains": {
+    "precision": 0.7763,
+    "recall": 0.8497,
+    "f1": 0.8114,
+    "accuracy": 0.8853,
+    "confusion_matrix": [
+      [
+        88763,
+        9880
+      ],
+      [
+        6063,
+        34285
+      ]
+    ],
+    "n": 138991
+  },
+  "external": {
+    "openphish_live": {
+      "n": 299,
+      "flagged_as_phishing_rate": 0.7692,
+      "expected_label": 1
+    },
+    "brand_homepages": {
+      "n": 188,
+      "flagged_as_phishing_rate": 0.0,
+      "expected_label": 0
+    }
+  },
+  "top_features": [
+    [
+      "path_len",
+      0.098
+    ],
+    [
+      "keyword_count",
+      0.0679
+    ],
+    [
+      "ext_php",
+      0.0653
+    ],
+    [
+      "tld_com",
+      0.0649
+    ],
+    [
+      "dots_total",
+      0.0542
+    ],
+    [
+      "path_depth",
+      0.0527
+    ],
+    [
+      "digits",
+      0.044
+    ],
+    [
+      "host_digits",
+      0.0438
+    ],
+    [
+      "hyphens_total",
+      0.0361
+    ],
+    [
+      "vowel_ratio_host",
+      0.0343
+    ],
+    [
+      "longest_digit_run",
+      0.0333
+    ],
+    [
+      "url_len",
+      0.0312
+    ]
+  ]
+}

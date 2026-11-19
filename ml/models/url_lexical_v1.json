@@ -1,0 +1,93 @@
+{
+  "holdout": {
+    "precision": 0.7763,
+    "recall": 0.8497,
+    "f1": 0.8114,
+    "accuracy": 0.8853,
+    "confusion_matrix": [
+      [
+        88763,
+        9880
+      ],
+      [
+        6063,
+        34285
+      ]
+    ],
+    "n": 138991
+  },
+  "external": {
+    "openphish_live": {
+      "n": 299,
+      "flagged_as_phishing_rate": 0.7692,
+      "expected_label": 1
+    },
+    "brand_homepages": {
+      "n": 188,
+      "flagged_as_phishing_rate": 0.0,
+      "expected_label": 0
+    }
+  },
+  "feature_names": [
+    "url_len",
+    "host_len",
+    "path_len",
+    "query_len",
+    "dots_total",
+    "host_dots",
+    "hyphens_host",
+    "hyphens_total",
+    "digits",
+    "digit_ratio",
+    "letter_ratio",
+    "upper_ratio",
+    "host_digits",
+    "entropy_url",
+    "entropy_host",
+    "is_ip_host",
+    "keyword_count",
+    "path_depth",
+    "n_params",
+    "longest_digit_run",
+    "max_label_len",
+    "avg_label_len",
+    "has_punycode",
+    "double_slash_path",
+    "ext_php",
+    "ext_html",
+    "ext_exec",
+    "is_shortener",
+    "vowel_ratio_host",
+    "max_consonant_run",
+    "has_userinfo",
+    "has_port",
+    "count_at",
+    "count_qmark",
+    "count_equals",
+    "count_amp",
+    "count_percent",
+    "count_underscore",
+    "count_tilde",
+    "count_hash",
+    "tld_com",
+    "tld_net",
+    "tld_org",
+    "tld_in",
+    "tld_xyz",
+    "tld_top",
+    "tld_info",
+    "tld_ru",
+    "tld_cn",
+    "tld_io",
+    "tld_co",
+    "tld_de",
+    "tld_other"
+  ],
+  "dataset_sha256": "32cfba42892c915b041a3f0ca6ffd0f484b2590c4c2ca91b13d3ea1330b2c9bd",
+  "kind": "url_lexical",
+  "version": 1,
+  "file": "url_lexical_v1.joblib",
+  "trained_at": "2026-11-19T05:22:39.999823+00:00",
+  "sklearn": "1.9.1",
+  "size_mb": 13.34
+}

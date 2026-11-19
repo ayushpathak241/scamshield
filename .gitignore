@@ -11,5 +11,7 @@ certs/
 data/*
 !data/.gitkeep
 ftp_drop/
-ml/models/*.joblib
+*.log
 .DS_Store
+ml/data/raw/
+ml/data/processed/

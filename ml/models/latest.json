@@ -1,0 +1,10 @@
+{
+  "email_text": {
+    "file": "email_text_v1.joblib",
+    "version": 1
+  },
+  "url_lexical": {
+    "file": "url_lexical_v1.joblib",
+    "version": 1
+  }
+}
