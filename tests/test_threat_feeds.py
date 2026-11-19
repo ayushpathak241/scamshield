@@ -66,8 +66,9 @@ def test_refresh_replaces_old_rows_and_status(session):
     assert tf.feed_status(session)["openphish"]["entries"] == 1
 
 
-def test_urlhaus_needs_key_and_hides_it(session):
-    assert "no ABUSECH_AUTH_KEY" in tf.refresh_urlhaus(session, key="")["skipped"]
+def test_urlhaus_needs_key_and_hides_it(session, monkeypatch):
+    monkeypatch.setattr(tf.settings, "abusech_auth_key", "")  # independent of the developer's real .env
+    assert "no ABUSECH_AUTH_KEY" in tf.refresh_urlhaus(session)["skipped"]
     client = mock({"exports/SECRETKEY/recent.csv": (200, URLHAUS)})
     assert tf.refresh_urlhaus(session, client, key="SECRETKEY")["entries"] == 2
     bad = tf.refresh_urlhaus(session, mock({"nomatch": (200, "")}), key="SECRETKEY")  # mock answers 404
@@ -116,3 +117,23 @@ def test_live_safe_browsing_test_page():
     r = tf.check_safe_browsing(["http://testsafebrowsing.appspot.com/s/phishing.html", "https://example.com/"])
     assert r["available"] and r["results"]["http://testsafebrowsing.appspot.com/s/phishing.html"]
     assert r["results"]["https://example.com/"] == []
+
+
+def test_big_platforms_and_official_brands_never_host_matched(session):
+    """Regression: the real URLhaus feed is ~98% github.com; host-level matching flagged github.com itself."""
+    tf._replace_feed(session, "urlhaus", [
+        "https://github.com/someone/malware.exe", "https://raw.githubusercontent.com/x/y/z.ps1",
+        "https://cdn.discordapp.com/attachments/1/2/a.exe", "https://www.sbi.co.in/hacked-page",
+        "http://203.0.113.9/bad.exe"])
+    assert tf.lookup_url(session, "https://github.com/")["listed"] is False
+    assert tf.lookup_url(session, "https://raw.githubusercontent.com/other/repo/main/a.txt")["listed"] is False
+    assert tf.lookup_url(session, "https://cdn.discordapp.com/attachments/9/9/b.png")["listed"] is False
+    assert tf.lookup_url(session, "https://www.sbi.co.in/")["listed"] is False
+    assert tf.lookup_url(session, "https://github.com/someone/malware.exe")["listed"] is True   # exact URL still caught
+    assert tf.lookup_url(session, "http://203.0.113.9/other.php")["listed"] is True              # dedicated bad host is host-matched
+
+
+def test_host_match_reports_one_flag_per_feed(session):
+    tf._replace_feed(session, "urlhaus", [f"http://203.0.113.9/p{i}.exe" for i in range(6)])
+    flags = tf.lookup_url(session, "http://203.0.113.9/new")["flags"]
+    assert [f["code"] for f in flags] == ["host_listed_urlhaus"]

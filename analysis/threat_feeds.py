@@ -19,6 +19,7 @@ import httpx
 from sqlalchemy import delete, func, insert, select
 from sqlalchemy.orm import Session
 
+from analysis.lookalike import BRANDS
 from analysis.util import base_domain
 from app.config import settings
 from db.models import FeedCache
@@ -34,6 +35,13 @@ SHARED_HOSTS = {
     "web.app", "firebaseapp.com", "herokuapp.com", "000webhostapp.com", "glitch.me", "workers.dev",
     "google.com", "dropbox.com", "amazonaws.com", "azurewebsites.net", "onrender.com", "wordpress.com",
     "cloudfront.net", "ipfs.io", "forms.gle", "r2.dev", "trycloudflare.com", "bit.ly",
+    # code / file / paste / chat hosts: in the real URLhaus feed ~98% of entries are on github.com
+    # and raw.githubusercontent.com, so host-level matching there would flag half the internet.
+    "github.com", "githubusercontent.com", "gitlab.com", "bitbucket.org", "sourceforge.net",
+    "discord.com", "discordapp.com", "discordapp.net", "telegram.org", "t.me", "mega.nz", "mediafire.com",
+    "live.com", "1drv.ms", "sharepoint.com", "microsoft.com", "pastebin.com", "paste.ee", "archive.org",
+    "ngrok.io", "ngrok-free.app", "dropboxusercontent.com", "box.com", "wetransfer.com",
+    "notion.site", "canva.com", "typeform.com", "bitly.com", "tinyurl.com",
 }
 _SB_CACHE: dict[str, tuple[float, list[str]]] = {}
 
@@ -145,17 +153,21 @@ def lookup_url(session: Session, url: str) -> dict:
     key, host = normalize_url(url)
     matches = [{"feed": f, "match": "url", "entry": e} for f, e in session.execute(
         select(FeedCache.feed, FeedCache.entry).where(FeedCache.entry == key)).all()]
-    if host and base_domain(host) not in SHARED_HOSTS and host not in SHARED_HOSTS:
+    official = any(host == b or host.endswith("." + b) for b in BRANDS)
+    if host and not official and base_domain(host) not in SHARED_HOSTS and host not in SHARED_HOSTS:
         matches += [{"feed": f, "match": "host", "entry": e} for f, e in session.execute(
             select(FeedCache.feed, FeedCache.entry).where(FeedCache.host == host, FeedCache.entry != key).limit(3)).all()]
-    flags = []
+    flags, seen_codes = [], set()
     for m in matches:
         if m["match"] == "url":
-            flags.append({"code": f"listed_{m['feed']}", "severity": "high",
-                          "detail": f"This exact URL is on the {m['feed']} blocklist of known malicious links."})
+            code, sev = f"listed_{m['feed']}", "high"
+            detail = f"This exact URL is on the {m['feed']} blocklist of known malicious links."
         else:
-            flags.append({"code": f"host_listed_{m['feed']}", "severity": "medium",
-                          "detail": f"Other URLs on {host} are on the {m['feed']} blocklist."})
+            code, sev = f"host_listed_{m['feed']}", "medium"
+            detail = f"Other URLs on {host} are on the {m['feed']} blocklist."
+        if code not in seen_codes:  # one flag per feed and match type, however many rows matched
+            seen_codes.add(code)
+            flags.append({"code": code, "severity": sev, "detail": detail})
     return {"url": url, "listed": bool(matches), "matches": matches, "flags": flags}
 
 

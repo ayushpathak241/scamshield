@@ -31,3 +31,4 @@
 - `analysis/rdap.py`: domain age through IANA-bootstrapped RDAP (<7 d high, <30 d medium, <90 d low); never raises.
 - `analysis/threat_feeds.py`: OpenPhish + URLhaus cached in `feed_cache` (new `host` column + migration), shared-hosting-safe matching, refresh-if-stale for the worker; Google Safe Browsing with header-borne key and cacheDuration caching.
 - Terms verified live: URLhaus now needs a free Auth-Key (old download links return 410); OpenPhish feed moved to a public GitHub file. Both feeds and Safe Browsing are non-commercial only.
+- Real URLhaus feed verified (115,960 URLs). It exposed a false positive: ~98% of entries are on github.com / raw.githubusercontent.com, so host-level matching flagged github.com itself. Fix: expanded shared-host list and never host-match official brand domains (exact-URL matches still apply everywhere); one flag per feed/match type; regression tests added.
