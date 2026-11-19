@@ -39,3 +39,11 @@
 - Found and fixed a dataset shortcut: bare-domain URLs were 80% phishing, so the first model flagged 88% of official brand homepages; equalised bare-domain share, FP -> 0%.
 - Real spot check: legit Google notification emails still score 0.90-0.95 on the text model, so ML stays a weighted signal only.
 - `ml/predict.py` (graceful when models are missing), versioned models in `ml/models/`, `ml/DATASETS.md`, auto-generated `ml/REPORT.md`, `make train`.
+
+## Phase 6 — Risk engine, multilingual explanations, complaint helper
+- `analysis/risk.py`: explainable score 0-100 (Safe <30, Suspicious 30-59, Scam >=60). Per-finding points, per-category caps, repeat dampening (100/50/25%), trust signals that subtract (verified official sender -30), ML weighted lightly (max 15+10, cut to 30% for verified senders), forced minimum 90 for threat-intel hits and 75 for disguised executables. Failed checks lower `confidence` and appear in `limitations`.
+- `analysis/i18n.py`: pre-written English/Hindi/Marathi sentences for every scored reason, limitation, verdict, headline, advice and complaint steps; tests enforce completeness and identical placeholders; another test fails if any module emits a flag the engine does not know.
+- `analysis/pipeline.py`: end-to-end `analyze_email()` (parallel network checks, offline mode, forward-as-attachment extraction).
+- `analysis/complaint.py`: copy-ready cybercrime.gov.in / 1930 summary with defanged URLs/addresses, attachment hashes, fill-in-yourself section; never auto-submits.
+- Verified on real mail: two genuine Google/abuse.ch emails -> Safe (0 and 11) although the text model rated them 90-95% scam-like. First run exposed link-wrapper noise (c.gle): added Google link domains and a weaker weight for text-vs-link mismatches that land on official domains (score 22 -> 0, scan 42 s -> 7 s).
+- Gmail POP behaviour learned: each message is served to a POP client only once; `recent:<address>` re-lists the last 30 days; reconnecting immediately can return a transient error. Phase 8 must save each message on RETR and retry with backoff.

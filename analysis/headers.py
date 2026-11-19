@@ -149,7 +149,8 @@ def check_mismatches(msg) -> list[dict]:
     for code, sev, label, dom in checks:
         if dom and base_domain(dom) != base_domain(from_d):
             findings.append({"code": code, "severity": sev,
-                             "detail": f"{label} domain ({dom}) differs from From domain ({from_d})."})
+                             "detail": f"{label} domain ({dom}) differs from From domain ({from_d}).",
+                             "domain": dom, "from_domain": from_d})
     return findings
 
 

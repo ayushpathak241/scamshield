@@ -16,8 +16,8 @@ from analysis import netsafe
 from analysis.netsafe import NetError, SsrfBlocked
 
 
-def _flag(code, severity, detail):
-    return {"code": code, "severity": severity, "detail": detail}
+def _flag(code, severity, detail, **extra):
+    return {"code": code, "severity": severity, "detail": detail, **extra}
 
 
 def hostname_matches(host: str, pattern: str) -> bool:
@@ -107,7 +107,7 @@ def inspect_tls(host: str, port: int = 443, timeout: float = 5.0, allow_private:
     elif not_before > now:
         f.append(_flag("cert_not_yet_valid", "high", "Certificate is not valid yet."))
     if result["age_days"] < 7:
-        f.append(_flag("cert_very_new", "medium", f"Certificate was issued only {result['age_days']} day(s) ago."))
+        f.append(_flag("cert_very_new", "medium", f"Certificate was issued only {result['age_days']} day(s) ago.", days=result["age_days"]))
     elif result["age_days"] < 30:
-        f.append(_flag("cert_new", "low", f"Certificate was issued {result['age_days']} days ago."))
+        f.append(_flag("cert_new", "low", f"Certificate was issued {result['age_days']} days ago.", days=result["age_days"]))
     return result

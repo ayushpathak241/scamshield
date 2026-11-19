@@ -185,7 +185,7 @@ def analyze_domain(domain: str) -> dict:
             return  # amazon.in and amazon.com share a name; report the impersonation once
         matches.append({"brand": brand, "category": category, "official_domain": official_domain,
                         "reason": reason, "distance": distance})
-        flags.append(_flag(reason, severity, detail, brand=brand))
+        flags.append(_flag(reason, severity, detail, brand=brand, official=official_domain, distance=distance))
 
     # 1) real brand domain used as a subdomain of something else: sbi.co.in.evil.com
     for official in BRANDS:

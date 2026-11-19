@@ -24,8 +24,8 @@ CACHE_SECONDS = 24 * 3600
 _DOMAIN_RE = re.compile(r"^(?=.{1,253}$)([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z0-9-]{2,63}$")
 
 
-def _flag(code, severity, detail):
-    return {"code": code, "severity": severity, "detail": detail}
+def _flag(code, severity, detail, **extra):
+    return {"code": code, "severity": severity, "detail": detail, **extra}
 
 
 def _load_bootstrap(client: httpx.Client) -> dict[str, str]:
@@ -102,9 +102,9 @@ def lookup_domain(domain: str, client: httpx.Client | None = None) -> dict:
     if age is None:
         out["flags"].append(_flag("age_unknown", "low", "Registry did not publish a registration date."))
     elif age < 7:
-        out["flags"].append(_flag("domain_very_new", "high", f"{name} was registered only {age} day(s) ago."))
+        out["flags"].append(_flag("domain_very_new", "high", f"{name} was registered only {age} day(s) ago.", days=age))
     elif age < 30:
-        out["flags"].append(_flag("domain_new", "medium", f"{name} was registered {age} days ago (under 30)."))
+        out["flags"].append(_flag("domain_new", "medium", f"{name} was registered {age} days ago (under 30).", days=age))
     elif age < 90:
-        out["flags"].append(_flag("domain_recent", "low", f"{name} was registered {age} days ago (under 90)."))
+        out["flags"].append(_flag("domain_recent", "low", f"{name} was registered {age} days ago (under 90).", days=age))
     return out

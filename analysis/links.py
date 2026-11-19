@@ -38,8 +38,8 @@ _META_REFRESH = re.compile(r"<meta[^>]+http-equiv\s*=\s*[\"']?refresh[^>]*url=([
 _TITLE = re.compile(r"<title[^>]*>(.*?)</title>", re.IGNORECASE | re.DOTALL)
 
 
-def _flag(code: str, severity: str, detail: str) -> dict:
-    return {"code": code, "severity": severity, "detail": detail}
+def _flag(code: str, severity: str, detail: str, **extra) -> dict:
+    return {"code": code, "severity": severity, "detail": detail, **extra}
 
 
 # --------------------------------------------------------------------------
@@ -109,7 +109,8 @@ def analyze_link(link: dict) -> dict:
         m = _DISPLAY_DOMAIN.search(display)
         if m and base_domain(m.group(1)) != base_domain(host):
             flags.append(_flag("display_mismatch", "high",
-                               f"Link text shows '{m.group(1)}' but it really goes to '{host}'."))
+                               f"Link text shows '{m.group(1)}' but it really goes to '{host}'.",
+                               shown=m.group(1), real=host))
     if userinfo:
         flags.append(_flag("at_sign_trick", "high",
                            f"'{userinfo}@' makes the URL look like {userinfo} but it goes to {host}."))
