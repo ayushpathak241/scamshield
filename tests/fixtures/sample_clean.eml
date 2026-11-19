@@ -1,0 +1,10 @@
+X-SAMPLE: SYNTHETIC TEST FIXTURE - invented for ScamShield tests, not a real email
+Received: from mail.friend.example (mail.friend.example [2001:db8::1]) by mx.me.example with ESMTPS id Z1; Wed, 18 Nov 2026 08:00:05 +0000
+From: Friend <friend@friend.example>
+To: me@me.example
+Message-ID: <hello1@friend.example>
+Subject: Lunch tomorrow?
+Date: Wed, 18 Nov 2026 08:00:00 +0000
+Content-Type: text/plain; charset="utf-8"
+
+Are we still meeting for lunch?

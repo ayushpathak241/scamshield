@@ -1,0 +1,37 @@
+X-SAMPLE: SYNTHETIC TEST FIXTURE - invented for ScamShield tests, not a real email
+Received: from mail-relay.example.net (unknown [10.0.0.7]) by mx.internal.example (Postfix) with ESMTP id AAA111; Wed, 18 Nov 2026 10:00:30 +0530
+Received: from smtp.sbi-kyc-update.example (smtp.sbi-kyc-update.example [203.0.113.45]) by mail-relay.example.net with ESMTPS id BBB222; Wed, 18 Nov 2026 10:00:10 +0530
+Received: from [192.168.1.20] (unknown [8.8.8.8]) by smtp.sbi-kyc-update.example with ESMTP id CCC333; Wed, 18 Nov 2026 09:59:58 +0530
+From: "SBI Alerts" <alerts@sbi-kyc-update.example>
+To: victim@example.org
+Return-Path: <bounce@mailer-xyz.example>
+Reply-To: <claims@gmail-helpdesk.example>
+Message-ID: <abc123@random-host.example>
+Subject: URGENT: KYC expiring - verify within 24 hours
+Date: Wed, 18 Nov 2026 09:59:50 +0530
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="OUTER"
+
+--OUTER
+Content-Type: multipart/alternative; boundary="ALT"
+
+--ALT
+Content-Type: text/plain; charset="utf-8"
+
+Dear customer, your KYC expires today. Verify at http://sbi-kyc-update.example/login
+
+--ALT
+Content-Type: text/html; charset="utf-8"
+Content-Transfer-Encoding: quoted-printable
+
+<p>Dear customer, <a href=3D"http://sbi-kyc-update.example/login">https://www.onlinesbi.sbi</a></p>
+--ALT--
+
+--OUTER
+Content-Type: application/pdf; name="KYC_form.pdf.exe"
+Content-Disposition: attachment; filename="KYC_form.pdf.exe"
+Content-Transfer-Encoding: base64
+
+TVoAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
+
+--OUTER--
