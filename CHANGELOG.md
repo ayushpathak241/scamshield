@@ -10,3 +10,9 @@
 - `analysis/headers.py`: Received-chain parser, IP classification, GeoLite2 lookup, From/Return-Path/Reply-To/Message-ID mismatches.
 - Labelled synthetic `.eml` fixtures in `tests/fixtures/`; `scripts/phase1_demo.py` runs the pipeline on the real inbox.
 - Note: Message-ID mismatch is common on legitimate bulk mail (e.g. MaxMind via SendGrid), so it stays low severity.
+
+## Phase 2 — Custom DNS resolver + sender authentication
+- `analysis/dns_raw.py`: DNS client on socket+struct (A/AAAA/MX/TXT/PTR/NS/CNAME/SOA), name compression, UDP with TCP fallback on TC flag, hexdump for the Packet Inspector.
+- `analysis/auth_checks.py`: SPF (pyspf), DKIM (dkimpy using our resolver for key lookups), DMARC (own parser + alignment), MX with implicit-MX fallback, PTR + forward-confirmed reverse DNS, comparison with the server's Authentication-Results.
+- Verified vs `dig` (6/6 match incl. a truncated->TCP case) and vs Gmail's own verdicts on 3 real emails (all agree).
+- Bug caught in verification: `spf.check2` returns 2 values; broad except had hidden it as `temperror`.
