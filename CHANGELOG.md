@@ -86,3 +86,12 @@
 - Admin API `/api/admin/ftp` (+ account create/rotate/disable) and a dashboard panel with Cyberduck instructions, a show-once password box and live result rows; `python -m app.cli ftp-account`, `make ftp`, `make ftp-account`, compose `ftp` service (ports published on 127.0.0.1 only).
 - Bug found by the tests: the upload size limit never ran because pyftpdlib aliases `handle_read_event = handle_read` (the event loop calls the alias), so overriding `handle_read` was bypassed; now overrides `handle_read_event` and sets an explicit 552 reply.
 - Plain FTP is unencrypted: documented (`docs/FTP.md`); FTPS needs pyOpenSSL (outside the library list). `docs/WIRESHARK.md` gained an FTP section (control vs data connection, PASV port arithmetic).
+
+## Phase 12 — Hardening, docs, CI, Docker, HTTPS
+- Tests: 328 (318 offline, 10 `live`); coverage of `analysis` + `protocols` is 93% (CI gate: 70%). Postman collection (`postman/`) is replayed by a test so it cannot rot.
+- Bugs found by real verification: duplicate scans from two pollers (now a unique `(source, source_uid)` constraint + `DuplicateScan`, migration de-duplicates old rows); SPF `mail_from` used `postmaster@unknown` when the HELO was missing (now falls back to the From domain).
+- Migrations made safe for a populated MySQL 8 database (server defaults, `public_id` backfill); CI runs `alembic upgrade head && alembic check` on SQLite and on a MySQL 8 service.
+- Docker: one shared image from `requirements.lock`, pip retries + BuildKit cache, MySQL healthcheck via 127.0.0.1 and `wait_for_db.py`, ports bound to 127.0.0.1. Verified end to end in containers: fresh MySQL schema (LONGBLOB, JSON, unique index), API scan processed by the containerized worker, FTP upload -> worker -> verdict.
+- HTTPS via mkcert (`make certs`, `make dev` uses it when `certs/` exists).
+- Docs: README, RUN_ON_MAC, ARCHITECTURE (Mermaid), SECURITY, SYLLABUS_MAP, THEORY, DEMO, DEMO_DAY_CHECKLIST, VIVA (40 Q&A), WIRESHARK.
+- Known: two `refresh_feeds` jobs queued at first start can collide on MySQL; the queue's retry handles it (job succeeded on attempt 2).

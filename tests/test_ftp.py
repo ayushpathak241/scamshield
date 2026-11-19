@@ -1,4 +1,5 @@
 """FTP drop folder: account service, ingest rules, a real ftplib client against a real pyftpdlib server, sweeper, admin API."""
+import contextlib
 import ftplib
 import os
 import threading
@@ -46,7 +47,11 @@ def ftp(session_factory, admin, monkeypatch):
     monkeypatch.setattr(settings, "ftp_passive_start", 30100)
     monkeypatch.setattr(settings, "ftp_passive_end", 30140)
     server = ftp_server.make_server("127.0.0.1", 0)
-    threading.Thread(target=server.serve_forever, daemon=True).start()
+    def serve():
+        with contextlib.suppress(OSError):                                    # the test closed the server under the event loop
+            server.serve_forever()
+
+    threading.Thread(target=serve, daemon=True).start()
     yield server.address[1]
     server.close_all()
 

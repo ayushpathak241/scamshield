@@ -83,3 +83,10 @@ def lab_cert(tmp_path_factory):
     (d / "key.pem").write_bytes(key.private_bytes(serialization.Encoding.PEM, serialization.PrivateFormat.TraditionalOpenSSL,
                                                   serialization.NoEncryption()))
     return d / "cert.pem", d / "key.pem"
+
+
+def pytest_collection_modifyitems(items):
+    """Tests whose name starts with test_live use the real internet: mark them so `-m "not live"` can skip them."""
+    for item in items:
+        if item.name.startswith("test_live"):
+            item.add_marker(pytest.mark.live)

@@ -25,7 +25,7 @@ from analysis.complaint import defang
 from analysis.links import extract_links
 from analysis.mime import attachments, bodies, parse_bytes
 from app.security import rate_limit, require_user
-from app.services.scans import create_scan
+from app.services.scans import DuplicateScan, create_scan
 from db.models import Scan, User
 from db.session import get_db
 from protocols.pop3_raw import Pop3Client, Pop3Error
@@ -109,7 +109,7 @@ def open_pop(box: Mailbox) -> Pop3Client:
 
 
 def uid_hash(box: Mailbox, uid: str) -> str:
-    return hashlib.sha256(f"{box.host}|{box.email}|{uid}".encode()).hexdigest()[:40]
+    return hashlib.sha256(f"{box.user_id}|{box.host}|{box.email}|{uid}".encode()).hexdigest()[:40]  # per user: two users may scan the same mailbox
 
 
 class ConnectIn(BaseModel):
@@ -199,7 +199,10 @@ def scan_messages(body: ScanIn, db: Session = Depends(get_db), user: User = Depe
                 queued.append({"uid": uid, "id": existing.public_id})
                 continue
             raw = client.retr(numbers[uid])
-            scan = create_scan(db, raw, "inbox", "eml", user, source_uid=uid_hash(box, uid))
+            try:
+                scan = create_scan(db, raw, "inbox", "eml", user, source_uid=uid_hash(box, uid))
+            except DuplicateScan:  # a double-click raced us: report the scan that won
+                scan = db.scalar(select(Scan).where(Scan.source == "inbox", Scan.source_uid == uid_hash(box, uid)))
             queued.append({"uid": uid, "id": scan.public_id})
         client.quit()
     finally:

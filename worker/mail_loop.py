@@ -26,12 +26,13 @@ from email.message import EmailMessage
 from email.utils import formatdate, make_msgid, parseaddr, parsedate_to_datetime
 
 from sqlalchemy import func, select
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from analysis.auth_checks import parse_authentication_results
 from app.config import settings
 from app.security import EMAIL_RE, audit
-from app.services.scans import create_scan, new_public_id
+from app.services.scans import DuplicateScan, create_scan, new_public_id
 from db.models import AuditLog, Scan, User, utcnow
 from reports.email_report import render as render_html
 from reports.pdf_report import build_pdf
@@ -149,7 +150,11 @@ def over_limits(db: Session, sender_hash: str) -> str:
 def record_ignored(db: Session, uid: str, reason: str, sender_hash: str | None) -> None:
     db.add(Scan(public_id=new_public_id(), source="forward", input_type="eml", status="ignored", error=reason,
                 source_uid=uid, submitter_hash=sender_hash, raw_email=None))
-    db.commit()
+    try:
+        db.commit()
+    except IntegrityError:
+        db.rollback()  # another poller recorded this message a moment ago
+        return
     audit(db, None, "forward_ignored", reason)  # reason only: no address, no subject
 
 
@@ -167,9 +172,12 @@ def handle_incoming(db: Session, uid: str, raw: bytes | None) -> str:
         record_ignored(db, uid, reason, sender_hash)
         return f"ignored: {reason}"
     user = db.scalar(select(User).where(User.email == address))  # link to an account if the sender has one
-    create_scan(db, raw, "forward", "eml", user, headerless=False, source_uid=uid, submitter_hash=sender_hash,
-                extra_payload={"forward": True, "reply_to": address, "in_reply_to": str(msg["Message-ID"] or ""),
-                               "orig_subject": str(msg["Subject"] or "")[:200]})
+    try:
+        create_scan(db, raw, "forward", "eml", user, headerless=False, source_uid=uid, submitter_hash=sender_hash,
+                    extra_payload={"forward": True, "reply_to": address, "in_reply_to": str(msg["Message-ID"] or ""),
+                                   "orig_subject": str(msg["Subject"] or "")[:200]})
+    except DuplicateScan:
+        return "ignored: already handled by another poller"  # two workers raced: only the first one replies
     return "queued"
 
 

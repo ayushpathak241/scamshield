@@ -9,36 +9,45 @@ services:
       MYSQL_USER: ${MYSQL_USER}
       MYSQL_PASSWORD: ${MYSQL_PASSWORD}
     ports:
-      - "3306:3306"
+      - "127.0.0.1:3306:3306"   # reachable from this Mac only
     volumes:
       - mysql_data:/var/lib/mysql
     healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-p${MYSQL_ROOT_PASSWORD}"]
+      # -h 127.0.0.1 forces a TCP connection: "localhost" would use the socket of MySQL's temporary start-up server and report
+      # healthy while the real, network-listening server is not up yet
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-uroot", "-p${MYSQL_ROOT_PASSWORD}"]
       interval: 5s
       timeout: 5s
       retries: 20
 
   app:
     build: .
+    image: scamshield-app:latest   # built once here; worker and ftp reuse this image
     env_file: .env
     environment:
       DATABASE_URL: mysql+pymysql://${MYSQL_USER}:${MYSQL_PASSWORD}@mysql:3306/${MYSQL_DATABASE}
     ports:
-      - "8443:8443"
+      - "127.0.0.1:8443:8443"      # reachable from this Mac only
     volumes:
-      - ./data:/srv/data   # GeoLite2 database lives here
+      - ./data:/srv/data           # GeoLite2 database lives here
+      - ./certs:/srv/certs:ro      # mkcert certificate (optional): if present the app serves HTTPS
     depends_on:
       mysql:
         condition: service_healthy
-    command: sh -c "alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port 8443"
+    command: >
+      sh -c "python scripts/wait_for_db.py && alembic upgrade head &&
+      if [ -f /srv/certs/localhost.pem ]; then
+        COOKIE_SECURE=1 exec uvicorn app.main:app --host 0.0.0.0 --port 8443 --ssl-keyfile /srv/certs/localhost-key.pem --ssl-certfile /srv/certs/localhost.pem;
+      else exec uvicorn app.main:app --host 0.0.0.0 --port 8443; fi"
     healthcheck:
-      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8443/health')"]
+      test: ["CMD", "python", "scripts/healthcheck.py"]
       interval: 10s
       timeout: 5s
       retries: 12
 
   worker:
-    build: .
+    image: scamshield-app:latest
+    pull_policy: never
     env_file: .env
     environment:
       DATABASE_URL: mysql+pymysql://${MYSQL_USER}:${MYSQL_PASSWORD}@mysql:3306/${MYSQL_DATABASE}
@@ -53,7 +62,8 @@ services:
     restart: unless-stopped
 
   ftp:
-    build: .
+    image: scamshield-app:latest
+    pull_policy: never
     env_file: .env
     environment:
       DATABASE_URL: mysql+pymysql://${MYSQL_USER}:${MYSQL_PASSWORD}@mysql:3306/${MYSQL_DATABASE}

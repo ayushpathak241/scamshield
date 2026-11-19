@@ -8,10 +8,34 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install -r requirements.txt
-      - run: mkdir -p data && alembic upgrade head
+          cache: pip
+      - run: pip install -r requirements.lock
+      - run: mkdir -p data && alembic upgrade head && alembic check
       - run: ruff check .
-      - run: pytest -q
+      # no internet-dependent tests in CI; coverage of the analysis modules must stay >= 70 %
+      - run: pytest -q -m "not live" --cov=analysis --cov=protocols --cov-report=term --cov-fail-under=70
+  migrations-mysql:
+    runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8
+        env:
+          MYSQL_ROOT_PASSWORD: root
+          MYSQL_DATABASE: scamshield
+        ports: ["3306:3306"]
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -proot" --health-interval=5s --health-timeout=5s --health-retries=20
+    env:
+      DATABASE_URL: mysql+pymysql://root:root@127.0.0.1:3306/scamshield
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.lock
+      # the migration chain must build the schema on MySQL 8 (the production database) and match the models exactly
+      - run: alembic upgrade head && alembic check
   docker:
     runs-on: ubuntu-latest
     steps:

@@ -15,7 +15,7 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.config import settings
-from app.services.scans import create_scan
+from app.services.scans import DuplicateScan, create_scan
 from db.models import FtpAccount, Scan, User, utcnow
 
 _HEADER_LINE = re.compile(rb"^[!-9;-~]+:", re.MULTILINE)  # "Name: value" with a valid header-name character set
@@ -58,12 +58,17 @@ def ingest_file(db: Session, path: Path, user: User, account: FtpAccount | None 
     if not _HEADER_LINE.search(raw[:4096]):
         _discard(path)
         return "rejected: does not look like an e-mail"
-    uid = "ftp:" + hashlib.sha256(raw).hexdigest()[:36]
+    uid = f"ftp:{user.id}:{hashlib.sha256(raw).hexdigest()[:32]}"  # per admin: two admins may drop the same file
     if db.scalar(select(Scan.id).where(Scan.user_id == user.id, Scan.source_uid == uid)):
         _archive(path, home, "duplicate")
         return "duplicate"
-    scan = create_scan(db, raw, "ftp", "eml", user, source_uid=uid, origin=path.name[:255],
-                       extra_payload={"offline": settings.ftp_offline})
+    try:
+        scan = create_scan(db, raw, "ftp", "eml", user, source_uid=uid, origin=path.name[:255],
+                           extra_payload={"offline": settings.ftp_offline})
+    except DuplicateScan:  # the server hook and the sweeper raced on the same file
+        with contextlib.suppress(FileNotFoundError):
+            _archive(path, home, "duplicate")
+        return "duplicate"
     if account is not None:
         account.last_upload_at = utcnow()
         db.commit()

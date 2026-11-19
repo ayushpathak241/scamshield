@@ -3,11 +3,16 @@ import json
 import secrets
 
 from sqlalchemy import select
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from db.models import IOC, Job, Scan, ScanResult, User, utcnow
 
 STORED_KEYS = ("meta", "headers", "mime", "auth", "domains", "links", "sender_rdap", "safe_browsing", "ml", "risk")
+
+
+class DuplicateScan(Exception):
+    """The same source e-mail/file was already queued (possibly a moment ago by another worker)."""
 
 
 def new_public_id() -> str:
@@ -20,7 +25,11 @@ def create_scan(db: Session, raw: bytes, source: str, input_type: str, user: Use
     scan = Scan(public_id=new_public_id(), user_id=user.id if user else None, source=source, input_type=input_type,
                 raw_email=raw, status="queued", source_uid=source_uid, submitter_hash=submitter_hash, origin=origin)
     db.add(scan)
-    db.flush()
+    try:
+        db.flush()  # the unique index is checked here: the loser of a race gets IntegrityError and queues NOTHING
+    except IntegrityError as exc:
+        db.rollback()
+        raise DuplicateScan(source_uid) from exc
     db.add(Job(kind="scan_email", payload={"scan_id": scan.id, "headerless": headerless, **(extra_payload or {})},
                status="queued", max_attempts=3))
     db.commit()

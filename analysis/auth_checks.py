@@ -197,9 +197,9 @@ def run_auth_checks(msg, raw: bytes, hops: list[dict]) -> dict:
     ip = hop["ip"] if hop else None
     helo = (hop or {}).get("from_host") or "unknown"
     return_path = parseaddr(str(msg.get("Return-Path", "")))[1]
-    mail_from = return_path if "@" in return_path else f"postmaster@{helo}"
-    if "@" not in mail_from:
-        mail_from = f"postmaster@{from_domain or 'invalid'}"
+    # RFC 5321: with no Return-Path the envelope sender is postmaster@<helo>; if the HELO is unknown, use the From domain
+    fallback_domain = helo if helo != "unknown" else (from_domain or "invalid")
+    mail_from = return_path if "@" in return_path else f"postmaster@{fallback_domain}"
 
     out: dict = {"from_domain": from_domain, "sending_ip": ip, "helo": helo, "mail_from": mail_from}
     out["spf"] = (check_spf(ip, mail_from, helo) if ip

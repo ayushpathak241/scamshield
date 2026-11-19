@@ -31,6 +31,9 @@ class User(Base):
 
 class Scan(Base):
     __tablename__ = "scans"
+    # The database itself guarantees that one e-mail/file is processed only once per source, even if two workers race
+    # (NULL source_uid, i.e. pasted/uploaded scans, is exempt: NULLs are never equal in a unique index).
+    __table_args__ = (UniqueConstraint("source", "source_uid", name="uq_scan_source_uid"),)
     id: Mapped[int] = mapped_column(primary_key=True)
     public_id: Mapped[str] = mapped_column(String(24), unique=True, index=True)  # unguessable; the link capability
     user_id: Mapped[int | None] = mapped_column(ForeignKey("users.id"), nullable=True)
