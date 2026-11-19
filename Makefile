@@ -7,6 +7,13 @@ ftp-account:
 ftp:
 	$(PY) -m ftp.server
 
+worker:
+	$(PY) -m worker.main
+
+# usage: make admin EMAIL=you@example.com   (asks for a password; for an existing user run: python -m app.cli promote EMAIL)
+admin:
+	$(PY) -m app.cli create-admin $(EMAIL)
+
 .PHONY: venv dev certs worker admin ftp ftp-account test-offline test lint migrate up down logs train
 
 venv:
