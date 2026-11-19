@@ -16,3 +16,11 @@
 - `analysis/auth_checks.py`: SPF (pyspf), DKIM (dkimpy using our resolver for key lookups), DMARC (own parser + alignment), MX with implicit-MX fallback, PTR + forward-confirmed reverse DNS, comparison with the server's Authentication-Results.
 - Verified vs `dig` (6/6 match incl. a truncated->TCP case) and vs Gmail's own verdicts on 3 real emails (all agree).
 - Bug caught in verification: `spf.check2` returns 2 values; broad except had hidden it as `temperror`.
+
+## Phase 3 — Links, redirects, TLS, reachability
+- `analysis/netsafe.py`: SSRF guard (private/loopback/link-local/CGNAT/mapped/obfuscated IPs), IP pinning, web-port allowlist.
+- `analysis/links.py`: link extraction (HTML + text), static flags (display mismatch, @ trick, IP URL, shortener, punycode), safe redirect tracer (HTTP version via ALPN, body-cap, password-field detection).
+- `analysis/tls_cert.py`: certificate inspection (issuer, SAN match, age, self-signed, trust, TLS version, cipher, ALPN) via two handshakes.
+- `analysis/network.py`: ICMP ping (icmplib), traceroute (icmplib, falls back to system traceroute on macOS), TCP port checks.
+- `docs/SECURITY.md`; local HTTP/TLS test servers prove the safety rules offline.
+- Found by live testing: hosts may reset rapid repeat TLS connections (added one retry); icmplib traceroute needs root on macOS.
