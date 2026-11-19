@@ -20,6 +20,7 @@ class Settings(BaseSettings):
     smtp_port: int = 587
 
     safe_browsing_api_key: str = ""
+    maxmind_account_id: str = ""
     maxmind_license_key: str = ""
     geolite2_db_path: str = "./data/GeoLite2-City.mmdb"
 
