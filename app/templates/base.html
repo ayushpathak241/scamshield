@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}ScamShield{% endblock %} · ScamShield</title>
+  <meta name="description" content="ScamShield checks suspicious e-mails and links and explains the verdict in English, Hindi and Marathi.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M32 4 8 14v16c0 15 10 26 24 30 14-4 24-15 24-30V14z' fill='%231d4ed8'/%3E%3Cpath d='m22 32 7 7 13-15' fill='none' stroke='white' stroke-width='6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/static/css/app.css">
+  {% block head %}{% endblock %}
+</head>
+<body data-page="{{ active }}">
+  <a class="skip" href="#main" data-i18n="skip">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap bar">
+      <a class="brand" href="/" aria-label="ScamShield home">
+        <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 4 8 14v16c0 15 10 26 24 30 14-4 24-15 24-30V14z" fill="currentColor" style="color:var(--brand)"/><path d="m22 32 7 7 13-15" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        ScamShield
+      </a>
+      <nav aria-label="Main">
+        <ul>
+          <li><a href="/" data-page="home" data-i18n="nav_check">Check</a></li>
+          <li><a href="/inbox" data-page="inbox" data-i18n="nav_inbox">Inbox</a></li>
+          <li><a href="/dns" data-page="dns" data-i18n="nav_dns">DNS Inspector</a></li>
+          <li><a href="/lab" data-page="lab" data-i18n="nav_lab">Protocol Lab</a></li>
+          <li data-admin-only hidden><a href="/admin" data-page="admin" data-i18n="nav_admin">Admin</a></li>
+        </ul>
+      </nav>
+      <div class="tools">
+        <label for="lang" class="sr-only" data-i18n="language">Language</label>
+        <select id="lang" style="width:auto"></select>
+        <span id="user-slot"></span>
+      </div>
+    </div>
+  </header>
+  <main id="main" class="wrap" tabindex="-1">
+    {% block content %}{% endblock %}
+  </main>
+  <footer><div class="wrap" data-i18n="footer">ScamShield · Computer Network Technology project · Vishwakarma Institute of Technology, Pune</div></footer>
+  <script type="module" src="/static/js/common.js"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

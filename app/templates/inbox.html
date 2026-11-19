@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}Inbox{% endblock %}
+{% block content %}
+<section class="stack" aria-labelledby="inbox-title">
+  <div>
+    <h1 id="inbox-title" data-i18n="inbox_title">Webmail-style inbox</h1>
+    <p class="lead" data-i18n="inbox_lead">Connect your mailbox over POP3 (TLS).</p>
+  </div>
+  <div id="need-login" class="alert warn" hidden><span data-i18n="login_needed">Please log in to use this page.</span> <a class="btn btn-small btn-primary" href="/login?next=/inbox" data-i18n="login">Log in</a></div>
+
+  <form id="connect-form" class="card" novalidate hidden>
+    <div class="grid three">
+      <div class="field"><label for="host" data-i18n="host">POP3 server</label><input id="host" type="text" value="pop.gmail.com" autocomplete="off" required></div>
+      <div class="field"><label for="mail" data-i18n="email_addr">E-mail address</label><input id="mail" type="email" autocomplete="off" required></div>
+      <div class="field"><label for="pass" data-i18n="app_password">App password</label><input id="pass" type="password" autocomplete="new-password" required>
+        <div class="hint">Gmail: use an <a href="https://myaccount.google.com/apppasswords" target="_blank" rel="noopener noreferrer">app password</a> and enable POP in Gmail settings.</div></div>
+    </div>
+    <label class="row" style="font-weight:400"><input type="checkbox" id="recent" checked> Gmail: show the last 30 days (uses the <code>recent:</code> prefix)</label>
+    <div class="row" style="margin-top:.7rem"><button class="btn btn-primary" type="submit" id="connect-btn" data-i18n="connect">Connect</button></div>
+    <div id="connect-error" class="alert error" hidden role="alert" style="margin-top:.7rem"></div>
+  </form>
+
+  <div id="mailbox" hidden class="stack">
+    <div class="row">
+      <span id="conn-info" class="muted"></span>
+      <button class="btn btn-small" id="refresh-btn" type="button" data-i18n="refresh">Refresh</button>
+      <button class="btn btn-small btn-primary" id="scan-btn" type="button" data-i18n="scan_selected">Scan selected</button>
+      <button class="btn btn-small" id="scan-all-btn" type="button" data-i18n="scan_all">Scan all shown</button>
+      <button class="btn btn-small" id="disconnect-btn" type="button" data-i18n="disconnect">Disconnect</button>
+    </div>
+    <div id="list-status" class="alert" hidden role="status" aria-live="polite"></div>
+    <div class="table-wrap"><table>
+      <caption class="sr-only">Messages in the mailbox</caption>
+      <thead><tr><th scope="col"><input type="checkbox" id="select-all" aria-label="Select all messages"></th><th scope="col" data-i18n="date">Date</th><th scope="col" data-i18n="from">From</th><th scope="col" data-i18n="subject">Subject</th><th scope="col" data-i18n="status">Risk</th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table></div>
+    <section id="preview-card" class="card" hidden aria-labelledby="preview-title">
+      <h2 id="preview-title">E-mail</h2>
+      <p class="alert info">Shown safely: scripts, styles, images, forms and link targets are removed on the server, and the page is displayed in a sandboxed frame that cannot run code.</p>
+      <div id="preview-meta"></div><div id="preview-frame"></div><div id="preview-extra" class="stack"></div>
+    </section>
+  </div>
+</section>
+{% endblock %}
+{% block scripts %}<script type="module" src="/static/js/inbox.js"></script>{% endblock %}

@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Admin dashboard{% endblock %}
+{% block content %}
+<section class="stack" aria-labelledby="admin-title">
+  <h1 id="admin-title" data-i18n="admin_title">Admin dashboard</h1>
+  <div id="admin-msg" class="alert" hidden role="status"></div>
+  <div id="dash" class="stack" hidden>
+    <div class="grid three" id="cards"></div>
+    <div class="grid two">
+      <section class="card"><h2 data-i18n="per_day">Scans per day (14 days)</h2><div id="chart" class="chart" role="img" aria-label="Bar chart of scans per day"></div></section>
+      <section class="card"><h2 data-i18n="by_verdict">Verdicts</h2><div id="verdicts" class="stack"></div><h3>Sources</h3><div id="sources"></div></section>
+    </div>
+    <div class="grid two">
+      <section class="card"><h2 data-i18n="top_domains">Top look-alike domains</h2><div id="domains"></div></section>
+      <section class="card"><h2 data-i18n="jobs">Job queue</h2><div id="jobs"></div>
+        <h3>FTP drop folder</h3><p class="muted">Bulk <code>.eml</code> scans from the FTP server appear here once the FTP service is added (next phases).</p></section>
+    </div>
+    <section class="card"><h2 data-i18n="recent_scams">Recent scams</h2><div id="recent"></div></section>
+  </div>
+</section>
+{% endblock %}
+{% block scripts %}<script type="module" src="/static/js/admin.js"></script>{% endblock %}

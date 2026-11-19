@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}DNS Packet Inspector{% endblock %}
+{% block content %}
+<section class="stack" aria-labelledby="dns-title">
+  <div><h1 id="dns-title" data-i18n="dns_title">DNS Packet Inspector</h1><p class="lead" data-i18n="dns_lead">Our own DNS resolver sends a real query and shows the raw bytes.</p></div>
+  <form id="dns-form" class="card" novalidate>
+    <div class="grid three">
+      <div class="field"><label for="qname" data-i18n="dns_name">Domain name</label><input id="qname" type="text" value="gmail.com" autocomplete="off" spellcheck="false" aria-describedby="qname-err"><div class="error-text" id="qname-err" role="alert"></div></div>
+      <div class="field"><label for="qtype" data-i18n="dns_type">Record type</label>
+        <select id="qtype"><option>A</option><option>AAAA</option><option selected>MX</option><option>TXT</option><option>NS</option><option>CNAME</option><option>SOA</option><option>PTR</option></select></div>
+      <div class="field"><label for="qserver" data-i18n="dns_server">DNS server</label>
+        <select id="qserver"><option>8.8.8.8</option><option>1.1.1.1</option><option>9.9.9.9</option><option>208.67.222.222</option></select></div>
+    </div>
+    <label class="row" style="font-weight:400"><input type="checkbox" id="qtcp"> <span data-i18n="dns_tcp">Force TCP (port 53)</span></label>
+    <p class="hint">Try <code>google.com</code> + <strong>TXT</strong>: the UDP answer is too big (512 bytes), the server sets the TC flag and we repeat the query over TCP.</p>
+    <div class="row"><button class="btn btn-primary" type="submit" id="send-btn" data-i18n="dns_send">Send query</button></div>
+  </form>
+  <div id="dns-status" class="alert" hidden role="status" aria-live="polite"></div>
+  <div id="dns-result" class="stack" hidden></div>
+</section>
+{% endblock %}
+{% block scripts %}<script type="module" src="/static/js/dns.js"></script>{% endblock %}

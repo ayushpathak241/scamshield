@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Log in or register{% endblock %}
+{% block content %}
+<div class="grid two" style="max-width:860px;margin-inline:auto">
+  <section class="card" aria-labelledby="login-title">
+    <h2 id="login-title" data-i18n="login">Log in</h2>
+    <form id="login-form" novalidate>
+      <div class="field"><label for="login-email" data-i18n="email">E-mail</label>
+        <input id="login-email" type="email" name="email" autocomplete="username" required aria-describedby="login-email-err">
+        <div class="error-text" id="login-email-err" role="alert"></div></div>
+      <div class="field"><label for="login-password" data-i18n="password">Password</label>
+        <input id="login-password" type="password" name="password" autocomplete="current-password" required aria-describedby="login-password-err">
+        <div class="error-text" id="login-password-err" role="alert"></div></div>
+      <button class="btn btn-primary" type="submit" data-i18n="login">Log in</button>
+      <div id="login-status" class="alert" hidden role="status" aria-live="polite" style="margin-top:.8rem"></div>
+    </form>
+  </section>
+  <section class="card" aria-labelledby="register-title">
+    <h2 id="register-title" data-i18n="register">Register</h2>
+    <form id="register-form" novalidate>
+      <div class="field"><label for="reg-email" data-i18n="email">E-mail</label>
+        <input id="reg-email" type="email" name="email" autocomplete="email" required aria-describedby="reg-email-err">
+        <div class="error-text" id="reg-email-err" role="alert"></div></div>
+      <div class="field"><label for="reg-password" data-i18n="password">Password</label>
+        <input id="reg-password" type="password" name="password" autocomplete="new-password" minlength="8" required aria-describedby="reg-password-err reg-hint">
+        <div class="hint" id="reg-hint">At least 8 characters.</div>
+        <div class="error-text" id="reg-password-err" role="alert"></div></div>
+      <div class="field"><label for="reg-confirm" data-i18n="confirm_password">Repeat password</label>
+        <input id="reg-confirm" type="password" name="confirm" autocomplete="new-password" required aria-describedby="reg-confirm-err">
+        <div class="error-text" id="reg-confirm-err" role="alert"></div></div>
+      <button class="btn btn-primary" type="submit" data-i18n="register">Register</button>
+      <div id="reg-status" class="alert" hidden role="status" aria-live="polite" style="margin-top:.8rem"></div>
+    </form>
+  </section>
+</div>
+{% endblock %}
+{% block scripts %}<script type="module" src="/static/js/auth.js"></script>{% endblock %}

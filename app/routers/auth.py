@@ -10,6 +10,7 @@ from app.security import (
     EMAIL_RE,
     audit,
     create_token,
+    current_user_optional,
     hash_password,
     password_problem,
     rate_limit,
@@ -65,6 +66,12 @@ def login(body: Credentials, response: Response, db: Session = Depends(get_db)):
 def logout(response: Response):
     response.delete_cookie(COOKIE_NAME, path="/")
     return {"ok": True}
+
+
+@router.get("/session")
+def session(user: User | None = Depends(current_user_optional)):
+    """Like /me but always 200: the web pages call it on every load, and an anonymous visitor is not an error."""
+    return {"user": public(user) if user else None}
 
 
 @router.get("/me")

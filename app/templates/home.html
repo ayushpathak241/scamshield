@@ -1,15 +1,70 @@
-<!doctype html>
-<html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>ScamShield</title>
-  <link rel="stylesheet" href="/static/style.css">
-</head>
-<body>
-  <main>
-    <h1>ScamShield</h1>
-    <p>Scam email &amp; link analyzer. Phase 0 skeleton is running.</p>
-  </main>
-</body>
-</html>
+{% extends "base.html" %}
+{% block title %}Check an e-mail or link{% endblock %}
+{% block content %}
+<section aria-labelledby="home-title" class="stack">
+  <div>
+    <h1 id="home-title" data-i18n="home_title">Is this email or link a scam?</h1>
+    <p class="lead" data-i18n="home_lead">Paste a suspicious link, message or e-mail headers, or upload an .eml file.</p>
+  </div>
+
+  <div class="grid two">
+    <div class="card">
+      <div role="tablist" aria-label="Input method" id="input-tabs">
+        <button role="tab" id="tab-paste" aria-controls="panel-paste" aria-selected="true" type="button" data-i18n="tab_paste">Paste</button>
+        <button role="tab" id="tab-upload" aria-controls="panel-upload" aria-selected="false" tabindex="-1" type="button" data-i18n="tab_upload">Upload .eml</button>
+      </div>
+
+      <div role="tabpanel" id="panel-paste" aria-labelledby="tab-paste">
+        <form id="paste-form" novalidate>
+          <div class="field">
+            <label for="input-type" data-i18n="input_type">What are you pasting?</label>
+            <select id="input-type" name="input_type">
+              <option value="auto" data-i18n="auto">Detect automatically</option>
+              <option value="link" data-i18n="link">A link</option>
+              <option value="text" data-i18n="text">Message text</option>
+              <option value="headers" data-i18n="headers">E-mail with headers</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="content" data-i18n="paste_label">Paste here</label>
+            <textarea id="content" name="content" rows="9" spellcheck="false" aria-describedby="content-error" required></textarea>
+            <div id="content-error" class="error-text" role="alert"></div>
+          </div>
+          <div class="row">
+            <button class="btn btn-primary" type="submit" id="check-btn" data-i18n="check_btn">Check now</button>
+            <button class="btn" type="button" id="example-btn" data-i18n="example_btn">Try an example scam</button>
+          </div>
+        </form>
+      </div>
+
+      <div role="tabpanel" id="panel-upload" aria-labelledby="tab-upload" hidden>
+        <form id="upload-form" novalidate>
+          <div class="dropzone" id="dropzone">
+            <p><strong data-i18n="upload_label">Drop an .eml file here</strong></p>
+            <p class="hint" data-i18n="upload_hint">or choose a file (max 10 MB).</p>
+            <input type="file" id="file" name="file" accept=".eml,.txt,message/rfc822" class="sr-only" aria-describedby="file-error">
+            <label for="file" class="btn" data-i18n="choose_file">Choose file</label>
+            <p id="file-name" class="mono muted"></p>
+            <div id="file-error" class="error-text" role="alert"></div>
+          </div>
+          <p><button class="btn btn-primary" type="submit" id="upload-btn" data-i18n="check_btn">Check now</button></p>
+        </form>
+      </div>
+
+      <div id="status" class="alert" hidden role="status" aria-live="polite"></div>
+      <p class="hint" data-i18n="privacy_note">Your input is analysed on the ScamShield server. Raw e-mails are deleted after 30 days.</p>
+    </div>
+
+    <aside class="card" aria-labelledby="fwd-title">
+      <h2 id="fwd-title" data-i18n="forward_title">Or forward it by e-mail</h2>
+      <p data-i18n="forward_body">Forward the suspicious e-mail as an attachment to this address:</p>
+      <p><strong class="mono" id="forward-address" style="font-size:1.1rem">…</strong></p>
+      <p class="hint" data-i18n="forward_how">In Gmail on a computer: open the e-mail → ⋮ More → Forward as attachment.</p>
+      <hr style="border:0;border-top:1px solid var(--border)">
+      <h3>1930</h3>
+      <p class="muted">Lost money to an online fraud? Call the national cyber-crime helpline <a href="tel:1930">1930</a> immediately and report at <a href="https://cybercrime.gov.in" target="_blank" rel="noopener noreferrer">cybercrime.gov.in</a>.</p>
+    </aside>
+  </div>
+</section>
+{% endblock %}
+{% block scripts %}<script type="module" src="/static/js/home.js"></script>{% endblock %}

@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Report{% endblock %}
+{% block head %}
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" integrity="sha384-c6Rcwz4e4CITMbu/NBmnNS8yN2sC3cUElMEMfP3vqqKFp7GOYaaBBCqmaWBjmkjb" crossorigin="anonymous">
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js" integrity="sha384-NElt3Op+9NBMCYaef5HxeJmU4Xeard/Lku8ek6hoPTvYkQPh3zLIrJP7KiRocsxO" crossorigin="anonymous"></script>
+{% endblock %}
+{% block content %}
+<div id="scan" data-id="{{ scan_id }}" class="stack">
+  <div id="progress" class="card" role="status" aria-live="polite">
+    <span class="spinner" aria-hidden="true"></span> <span id="progress-text" data-i18n="checking">Checking…</span>
+  </div>
+  <div id="error" class="alert error" hidden role="alert"></div>
+
+  <div id="result" hidden class="stack">
+    <section id="banner" class="banner" aria-labelledby="verdict-text">
+      <div id="gauge-slot"></div>
+      <div>
+        <div class="muted" id="verdict-label"></div>
+        <h1 class="verdict" id="verdict-text"></h1>
+        <p id="headline" style="margin:.2rem 0 0;font-size:1.1rem"></p>
+        <p class="muted" id="meta-line" style="margin:.4rem 0 0"></p>
+      </div>
+    </section>
+    <div role="tablist" id="report-tabs" aria-label="Report sections"></div>
+    <div id="panels"></div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}<script type="module" src="/static/js/report.js"></script>{% endblock %}

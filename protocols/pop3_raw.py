@@ -19,8 +19,11 @@ class Pop3Error(Exception):
 
 
 class Pop3Client:
-    def __init__(self, host: str, port: int = 995, timeout: float = 15, use_tls: bool = True):
-        self.host, self.port, self.timeout, self.use_tls = host, port, timeout, use_tls
+    def __init__(self, host: str, port: int = 995, timeout: float = 15, use_tls: bool = True,
+                 connect_ip: str | None = None):
+        # connect_ip: connect to this already-validated address, while TLS still checks the certificate for `host`
+        # (stops a DNS answer from changing between the SSRF check and the connection)
+        self.host, self.port, self.timeout, self.use_tls, self.connect_ip = host, port, timeout, use_tls, connect_ip
         self.log: list[tuple[str, str]] = []  # ("C"|"S", text)
         self._sock = None
         self._file = None
@@ -28,7 +31,7 @@ class Pop3Client:
     # --- connection -------------------------------------------------------
     def connect(self) -> str:
         # TCP three-way handshake happens inside create_connection().
-        raw = socket.create_connection((self.host, self.port), timeout=self.timeout)
+        raw = socket.create_connection((self.connect_ip or self.host, self.port), timeout=self.timeout)
         if self.use_tls:
             # TLS handshake; certificate + hostname are verified by default context.
             ctx = ssl.create_default_context()
@@ -122,6 +125,22 @@ class Pop3Client:
         self._send(f"RETR {number}")
         self._read_status()
         return b"\r\n".join(self._read_multiline(log_body=False)) + b"\r\n"
+
+    def top(self, number: int, lines: int = 0) -> bytes:
+        """TOP n 0 = only the headers of message n (RFC 1939, optional command; Gmail supports it)."""
+        self._send(f"TOP {number} {lines}")
+        self._read_status()
+        return b"\r\n".join(self._read_multiline(log_body=False)) + b"\r\n"
+
+    def tls_info(self) -> dict | None:
+        """What was negotiated: shown in the Protocol Lab (TLS version, cipher, server certificate)."""
+        if not (self.use_tls and hasattr(self._sock, "version")):
+            return None
+        cert = self._sock.getpeercert() or {}
+        flat = lambda items: {k: v for rdn in items for k, v in rdn}  # noqa: E731 - tiny local helper
+        return {"version": self._sock.version(), "cipher": self._sock.cipher()[0],
+                "subject_cn": flat(cert.get("subject", ())).get("commonName"),
+                "issuer": flat(cert.get("issuer", ())).get("organizationName"), "not_after": cert.get("notAfter")}
 
     def quit(self) -> str:
         self._send("QUIT")

@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}Protocol Lab{% endblock %}
+{% block content %}
+<section class="stack" aria-labelledby="lab-title">
+  <div><h1 id="lab-title" data-i18n="lab_title">Protocol Lab</h1><p class="lead" data-i18n="lab_lead">Watch real protocol conversations.</p></div>
+
+  <div class="grid two">
+    <section class="card stack" aria-labelledby="port-title">
+      <h2 id="port-title">1. TCP connection check</h2>
+      <p class="muted">A raw socket <code>connect()</code>: the three-way handshake (SYN, SYN-ACK, ACK) tells us if a port is open. A refused connection means a RST came back; silence means a firewall dropped the SYN.</p>
+      <form id="port-form" novalidate>
+        <div class="grid two">
+          <div class="field"><label for="port-host">Host</label><input id="port-host" type="text" value="smtp.gmail.com" spellcheck="false" autocomplete="off" aria-describedby="port-err"></div>
+          <div class="field"><label for="port-num">Port</label>
+            <select id="port-num"><option value="995">995 POP3S</option><option value="587" selected>587 SMTP submission</option><option value="465">465 SMTPS</option><option value="25">25 SMTP</option><option value="110">110 POP3</option><option value="143">143 IMAP</option><option value="993">993 IMAPS</option><option value="443">443 HTTPS</option><option value="80">80 HTTP</option><option value="53">53 DNS (TCP)</option><option value="21">21 FTP</option><option value="22">22 SSH</option></select></div>
+        </div>
+        <div class="error-text" id="port-err" role="alert"></div>
+        <button class="btn btn-primary" type="submit" id="port-btn">Check port</button>
+      </form>
+      <div id="port-out" aria-live="polite"></div>
+    </section>
+
+    <section class="card stack" aria-labelledby="pop-title">
+      <h2 id="pop-title">2. Live POP3 session</h2>
+      <p class="muted">Our own POP3 client (sockets + TLS) logs in on port 995 and runs <code>USER, PASS, STAT, LIST, UIDL, QUIT</code>. The password is masked in the log and is not stored.</p>
+      <div id="pop-login" class="alert warn" hidden><span data-i18n="login_needed">Please log in to use this page.</span> <a class="btn btn-small btn-primary" href="/login?next=/lab" data-i18n="login">Log in</a></div>
+      <form id="pop-form" novalidate hidden>
+        <div class="field"><label for="pop-host">POP3 server</label><input id="pop-host" type="text" value="pop.gmail.com" autocomplete="off"></div>
+        <div class="field"><label for="pop-mail">E-mail address</label><input id="pop-mail" type="email" autocomplete="off"></div>
+        <div class="field"><label for="pop-pass">App password</label><input id="pop-pass" type="password" autocomplete="new-password"></div>
+        <label class="row" style="font-weight:400"><input type="checkbox" id="pop-recent"> Gmail <code>recent:</code> mode</label>
+        <div class="error-text" id="pop-err" role="alert"></div>
+        <button class="btn btn-primary" type="submit" id="pop-btn">Run session</button>
+      </form>
+      <div id="pop-out" aria-live="polite"></div>
+    </section>
+  </div>
+
+  <section class="card stack" aria-labelledby="smtp-title">
+    <h2 id="smtp-title">3. SMTP conversation</h2>
+    <p class="muted">Coming with the raw SMTP client in the next phase: <code>EHLO → STARTTLS → AUTH LOGIN → MAIL FROM → RCPT TO → DATA → QUIT</code>. The forward-to-check replies already use SMTP + STARTTLS on port 587 through the standard library.</p>
+    <button class="btn" type="button" disabled>Run SMTP session</button>
+  </section>
+
+  <section class="card" aria-labelledby="sheet-title">
+    <h2 id="sheet-title">POP3 cheat-sheet</h2>
+    <div class="table-wrap"><table><thead><tr><th scope="col">Command</th><th scope="col">Meaning</th></tr></thead><tbody>
+      <tr><td><code>USER / PASS</code></td><td>Log in (PASS is sent in clear text inside the TLS tunnel, hence port 995)</td></tr>
+      <tr><td><code>STAT</code></td><td>Number of messages and total size</td></tr>
+      <tr><td><code>LIST</code></td><td>One line per message: number and size</td></tr>
+      <tr><td><code>UIDL</code></td><td>A unique id per message (so a client never downloads one twice)</td></tr>
+      <tr><td><code>TOP n 0</code> / <code>RETR n</code></td><td>Headers only / the whole message (ends with a line containing only “.”)</td></tr>
+      <tr><td><code>QUIT</code></td><td>End the session</td></tr></tbody></table></div>
+  </section>
+</section>
+{% endblock %}
+{% block scripts %}<script type="module" src="/static/js/lab.js"></script>{% endblock %}
