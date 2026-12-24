@@ -128,7 +128,7 @@ def connect(body: ConnectIn, user: User = Depends(require_user)):
         raise HTTPException(422, "That server address is not allowed.") from exc
     except netsafe.NetError as exc:
         raise HTTPException(422, "That server name could not be found.") from exc
-    box = Mailbox(user.id, host, ip, body.email.strip(), body.password, body.recent and host.endswith("gmail.com"))
+    box = Mailbox(user.id, host, ip, body.email.strip(), "".join(body.password.split()), body.recent and host.endswith("gmail.com"))
     client = open_pop(box)
     try:
         count, _ = client.stat()
