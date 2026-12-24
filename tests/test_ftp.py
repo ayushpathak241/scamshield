@@ -51,9 +51,11 @@ def ftp(session_factory, admin, monkeypatch):
         with contextlib.suppress(OSError):                                    # the test closed the server under the event loop
             server.serve_forever()
 
-    threading.Thread(target=serve, daemon=True).start()
+    thread = threading.Thread(target=serve, daemon=True)
+    thread.start()
     yield server.address[1]
     server.close_all()
+    thread.join(timeout=10)  # the IOLoop is shared: let this one stop before the next test starts its server
 
 
 def connect(port, user="admin1", password=None):
