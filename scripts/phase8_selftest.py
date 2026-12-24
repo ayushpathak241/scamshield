@@ -7,6 +7,7 @@ reply again over POP3 and inspect it. Only the ScamShield mailbox itself is ever
 Run with a throw-away database:   DATABASE_URL=sqlite:////tmp/selftest.db python scripts/phase8_selftest.py
 """
 import sys
+import tempfile
 import time
 from pathlib import Path
 
@@ -24,7 +25,7 @@ from worker import mail_loop
 from worker.main import tick
 
 settings.forward_allow_self_reply = True  # TEST MODE: the ScamShield account plays the user
-OUT = Path("/private/tmp/claude-501/-Users-rishi-Documents-Coding/f165263d-10cb-4b0f-9e68-ed3cf3bd5965/scratchpad")
+OUT = Path(tempfile.mkdtemp(prefix="scamshield-selftest-"))
 
 
 def main() -> int:
